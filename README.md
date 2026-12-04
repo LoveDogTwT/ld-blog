@@ -1,6 +1,8 @@
-# LD 的博客
+# LD AIGO
 
 基于 [Mizuki](https://github.com/LyraVoid/Mizuki) 主题的个人博客，使用 **Astro** 构建，部署在 **Vercel**。
+
+首页是官网式的单页 Landing：首屏大标题 + 头像视觉 + 浮动平台标签，下方依次是 About / Find Me / Notes / Contact 分区块；整体蓝白配色、无侧栏。文章通过「文章 / 归档」页浏览。
 
 > 界面语言为简体中文；文章内容中英文均可，frontmatter 里的 `lang` 字段用于标注文章语言。
 
@@ -17,6 +19,19 @@ pnpm dev
 
 打开 http://localhost:3000 即可预览。
 
+### 日常启动（Windows）
+
+双击项目根目录的 **`start-dev.bat`**：会自动检查 Node.js / pnpm 与依赖，启动 Astro 并打开浏览器。关闭窗口或按 `Ctrl+C` 即可停止。
+
+也可以在终端里手动启动：
+
+```bash
+pnpm dev
+```
+
+> 开发服务器是前台进程，窗口需要保持打开；如果 3000 端口被占用，Astro 会自动改用 3001。  
+> 想在手机上通过同一 Wi-Fi 访问，运行 `pnpm dev --host`，再打开终端里显示的 Network 地址。
+
 其他常用命令：
 
 ```bash
@@ -30,15 +45,56 @@ pnpm check      # Astro 类型检查
 
 | 路径 | 说明 |
 | --- | --- |
-| `src/config/siteConfig.ts` | 站点标题、副标题、URL、语言、主题色、横幅、功能页开关 |
+| `src/config/siteConfig.ts` | 站点标题、副标题、URL、语言、主题色、功能页开关 |
+| `src/config/homeLinksConfig.ts` | **首页**：首屏文案、关于我段落、各平台入口（名称/链接/图标/颜色） |
+| `src/config/projectsConfig.ts` | **首页企划板块**：同人企划条目（标题/简介/状态/标签/封面/链接） |
+| `src/pages/index.astro` | 首页官网式布局与样式 |
 | `src/config/profileConfig.ts` | 头像、昵称、简介、社交链接 |
 | `src/config/navBarConfig.ts` | 顶部导航栏 |
-| `src/config/sidebarConfig.ts` | 侧边栏组件与顺序 |
+| `src/config/sidebarConfig.ts` | 侧边栏组件与顺序（当前为空，保持极简） |
 | `src/config/commentConfig.ts` | 评论系统（Twikoo / Giscus，默认关闭） |
 | `src/content/posts/` | 文章（Markdown / MDX） |
 | `src/content/spec/` | 关于页、友链页正文 |
 | `src/data/friends.ts` | 友链数据 |
-| `public/` | 静态资源（横幅、头像等） |
+| `src/styles/custom-theme.css` | 蓝白底色与全站内容宽度 |
+| `public/` | 静态资源（Logo、favicon 等） |
+
+## 首页内容与平台入口
+
+首屏标语、英文副标题、handle、关于我段落都在 `homeIntro` 中修改；平台入口在 `homeLinks` 中维护：
+
+```ts
+{
+	name: "GitHub",
+	description: "代码与开源",
+	url: "https://github.com/your-username", // 换成你的主页
+	icon: "fa7-brands:github",               // Iconify 图标名
+	accent: "#57606a",                       // 图标主色
+	external: true,
+}
+```
+
+增删数组项即可调整平台的数量与顺序；图标名可在 [Iconify](https://icon-sets.iconify.design/) 查询。
+问候语、状态胶囊文案和页脚小字在同一个文件的 `homeIntro` 中修改。
+
+### 企划板块
+
+`src/config/projectsConfig.ts` 中的 `doujinProjects` 用来展示近期在做的同人企划：
+
+```ts
+{
+	title: "企划名称",
+	subtitle: "DOUJIN PROJECT",
+	description: "一句话介绍这个企划的内容、进度和想做的事。",
+	status: "进行中", // 进行中 | 筹备中 | 已发布
+	tags: ["同人", "原创"],
+	cover: "/assets/projects/example.webp", // 可留空，显示渐变占位
+	url: "https://example.com",            // 可留空，卡片不可跳转
+	external: true,
+}
+```
+
+数组为空时，首页会自动显示「新的同人企划筹备中」的空态卡片。
 
 ## 写一篇新文章
 
@@ -89,9 +145,7 @@ git push -u origin main
 ## 待办
 
 - [ ] 修改 `siteConfig.ts` 中的 `siteURL` 为实际域名
-- [ ] 修改 `profileConfig.ts` 与 `navBarConfig.ts` 中的 GitHub 链接
-- [ ] 替换 `src/assets/images/avatar-ld.webp` 为自己的头像
-- [ ] 按需填写 `src/content/spec/about.md` 中的联系方式
+- [ ] 按需填写 `src/content/spec/about.md` 中的更多介绍
 - [ ] 可选：在 `commentConfig.ts` 中开启评论
 
 ## 说明

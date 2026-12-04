@@ -1,4 +1,4 @@
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -15,6 +15,14 @@ console.log("已加载 .env 配置文件\n");
 const ENABLE_CONTENT_SYNC = process.env.ENABLE_CONTENT_SYNC !== "false"; // 默认启用
 const CONTENT_REPO_URL = process.env.CONTENT_REPO_URL || "";
 const CONTENT_DIR = process.env.CONTENT_DIR || path.join(rootDir, "content");
+
+// 校验来自环境变量的位置参数，避免以 - 开头的值被 git 当作额外选项
+function safeArg(value, name) {
+	if (typeof value !== "string" || value.length === 0 || value.startsWith("-")) {
+		throw new Error(`${name} 不合法：${value}`);
+	}
+	return value;
+}
 
 console.log("开始同步内容...\n");
 
@@ -43,10 +51,21 @@ if (!fs.existsSync(CONTENT_DIR)) {
 
 	try {
 		console.log(`正在克隆内容仓库：${CONTENT_REPO_URL}`);
-		execSync(`git clone --depth 1 ${CONTENT_REPO_URL} ${CONTENT_DIR}`, {
-			stdio: "inherit",
-			cwd: rootDir,
-		});
+		execFileSync(
+			"git",
+			[
+				"clone",
+				"--depth",
+				"1",
+				"--",
+				safeArg(CONTENT_REPO_URL, "CONTENT_REPO_URL"),
+				CONTENT_DIR,
+			],
+			{
+				stdio: "inherit",
+				cwd: rootDir,
+			},
+		);
 		console.log("内容仓库克隆成功");
 	} catch (error) {
 		console.error("克隆失败：", error.message);
@@ -60,28 +79,43 @@ if (!fs.existsSync(CONTENT_DIR)) {
 			console.log("正在同步远程内容（强制模式）...");
 
 			// 1. 防止本地修改丢失
-			execSync("git stash push --include-untracked -m 'auto-sync'", {
-				stdio: "inherit",
-				cwd: CONTENT_DIR,
-			});
+			execFileSync(
+				"git",
+				["stash", "push", "--include-untracked", "-m", "auto-sync"],
+				{
+					stdio: "inherit",
+					cwd: CONTENT_DIR,
+				},
+			);
 
 			// 2. 更新远程引用
-			execSync("git fetch --all --prune", {
+			execFileSync("git", ["fetch", "--all", "--prune"], {
 				stdio: "inherit",
 				cwd: CONTENT_DIR,
 			});
 
-			// 3. 判断分支
+			// 3. 判断分支（仅 main / master）
 			let branch = "main";
 			try {
-				execSync("git rev-parse --verify origin/main", { cwd: CONTENT_DIR });
+				execFileSync("git", ["rev-parse", "--verify", "origin/main"], {
+					cwd: CONTENT_DIR,
+				});
 			} catch {
 				branch = "master";
 			}
 
-			// 4. 强制同步
-		execSync(`git checkout ${branch}`, { cwd: CONTENT_DIR });
-		execSync(`git reset --hard origin/${branch}`, { cwd: CONTENT_DIR });
+			// 4. 强制同步：参数写死为 main / master，避免把外部值当作选项
+			if (branch === "main") {
+				execFileSync("git", ["checkout", "main"], { cwd: CONTENT_DIR });
+				execFileSync("git", ["reset", "--hard", "origin/main"], {
+					cwd: CONTENT_DIR,
+				});
+			} else {
+				execFileSync("git", ["checkout", "master"], { cwd: CONTENT_DIR });
+				execFileSync("git", ["reset", "--hard", "origin/master"], {
+					cwd: CONTENT_DIR,
+				});
+			}
 
 		console.log(`内容同步成功（分支：${branch}）`);
 		} catch (error) {
@@ -134,7 +168,7 @@ for (const mapping of contentMappings) {
 				fs.rmSync(destPath, { recursive: true, force: true });
 			}
 		}
-		copyRecursive(srcPath, destPath);
+		fs.cpSync(srcPath, destPath, { recursive: true, dereference: true });
 		console.log(`已复制配置覆盖：${mapping.src} -> ${mapping.dest}`);
 		continue;
 	}
@@ -163,50 +197,36 @@ for (const mapping of contentMappings) {
 		console.log(`已创建符号链接：${mapping.dest} -> ${mapping.src}`);
 	} catch (error) {
 		console.log(`符号链接失败，改为复制内容：${mapping.src} -> ${mapping.dest}`);
-		copyRecursive(srcPath, destPath);
+		fs.cpSync(srcPath, destPath, { recursive: true, dereference: true });
 	}
 }
 
 console.log("\n内容同步完成\n");
 try {
 	// 1. 获取 content 分支名
-	const branch = execSync("git rev-parse --abbrev-ref HEAD", {
-		cwd: CONTENT_DIR,
-	})
-		.toString()
-		.trim();
+		const branch = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+			cwd: CONTENT_DIR,
+		})
+			.toString()
+			.trim();
 
-	// 2. 获取 content commit hash（短）
-	const hash = execSync("git rev-parse --short HEAD", {
-		cwd: CONTENT_DIR,
-	})
-		.toString()
-		.trim();
+		// 2. 获取 content commit hash（短）
+		const hash = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+			cwd: CONTENT_DIR,
+		})
+			.toString()
+			.trim();
 
-	// 3. 提交主仓库
-	execSync("git add .", { cwd: rootDir });
+		// 3. 提交主仓库
+		execFileSync("git", ["add", "."], { cwd: rootDir });
 
-	execSync(
-		`git commit -m "chore(content): sync ${branch}@${hash}"`,
-		{ cwd: rootDir },
-	);
+		execFileSync(
+			"git",
+			["commit", "-m", `chore(content): sync ${branch}@${hash}`],
+			{ cwd: rootDir },
+		);
 
 	console.log(`已提交内容更新（${branch}@${hash}）`);
 } catch {
 	console.log("没有变化，跳过提交");
-}
-
-// 递归复制函数
-function copyRecursive(src, dest) {
-	if (fs.statSync(src).isDirectory()) {
-		if (!fs.existsSync(dest)) {
-			fs.mkdirSync(dest, { recursive: true });
-		}
-		const files = fs.readdirSync(src);
-		for (const file of files) {
-			copyRecursive(path.join(src, file), path.join(dest, file));
-		}
-	} else {
-		fs.copyFileSync(src, dest);
-	}
 }

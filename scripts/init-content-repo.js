@@ -5,7 +5,7 @@
  * 帮助用户快速设置代码内容分离
  */
 
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import readline from "readline";
@@ -26,15 +26,6 @@ const rl = readline.createInterface({
 
 function question(query) {
 	return new Promise((resolve) => rl.question(query, resolve));
-}
-
-function exec(command, options = {}) {
-	try {
-		return execSync(command, { stdio: "inherit", ...options });
-	} catch (error) {
-		console.error(`命令执行失败: ${command}`);
-		throw error;
-	}
 }
 
 async function main() {
@@ -81,12 +72,10 @@ CONTENT_DIR=./content
 	// 同步内容
 	console.log("正在同步内容仓库...");
 	try {
-		exec("pnpm run sync-content", {
+		// 仓库地址已写入 .env，由 sync-content.js 自行读取，避免把输入拼进命令
+		execFileSync("node", ["scripts/sync-content.js"], {
+			stdio: "inherit",
 			cwd: rootDir,
-			env: {
-				...process.env,
-				CONTENT_REPO_URL: repoUrl.trim(),
-			},
 		});
 		console.log("内容同步成功");
 	} catch (error) {

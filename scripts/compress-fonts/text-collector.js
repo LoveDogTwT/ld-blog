@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { randomInt } from "node:crypto";
 import path from "node:path";
 import {
 	ROOT_DIR,
@@ -88,18 +89,9 @@ function collectFromI18n(textSet) {
  * 从 content 目录提取 CJK 字符
  */
 function collectFromContent(textSet) {
-	let contentDir;
-	if (
-		process.env.ENABLE_CONTENT_SYNC === "true" &&
-		process.env.CONTENT_DIR
-	) {
-		contentDir = path.join(ROOT_DIR, process.env.CONTENT_DIR);
-		console.log(
-			`ℹ Using external content directory: ${process.env.CONTENT_DIR}`,
-		);
-	} else {
-		contentDir = path.join(ROOT_DIR, "src/content");
-	}
+	// 内容同步脚本会把 src/content/posts、src/content/spec 链接到外部内容仓库，
+	// 因此始终读取 src/content 即可同时覆盖本地内容与内容分离两种模式。
+	const contentDir = path.join(ROOT_DIR, "src/content");
 
 	if (!fs.existsSync(contentDir)) {
 		console.log(`⚠ Content directory does not exist: ${contentDir}`);
@@ -441,7 +433,7 @@ async function fetchBangumiAnimeText() {
 					}
 				}
 
-				if (item.subject_id && Math.random() < 0.3) {
+				if (item.subject_id && randomInt(100) < 30) {
 					const persons = await fetchSubjectPersons(
 						item.subject_id,
 					);

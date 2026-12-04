@@ -1,23 +1,40 @@
 import type { NavBarConfig } from "../types/config";
-import { LinkPreset } from "../types/config";
 
 /**
- * 导航栏菜单配置
- *
- * links 数组顺序即导航栏从左到右的顺序。
- * 预设链接（LinkPreset.Home / Archive / About / Friends 等）会自动使用当前语言的文案与图标。
- * 自定义链接格式：{ name, url, icon, external, children }
- * icon 使用 Iconify 格式，例如 "material-symbols:home"。
+ * 导航栏：首页 / 文章（归档）/ 友链 / 关于 / GitHub
+ * 使用自定义链接以便显示简短的中文名称。
  */
 export const navBarConfig: NavBarConfig = {
 	links: [
-		LinkPreset.Home,
-		LinkPreset.Archive,
-		LinkPreset.Friends,
-		LinkPreset.About,
+		{
+			name: "首页",
+			url: "/",
+			icon: "material-symbols:home-rounded",
+		},
+		{
+			name: "文章",
+			url: "/archive/",
+			icon: "material-symbols:archive-rounded",
+		},
+		{
+			name: "友链",
+			url: "/friends/",
+			icon: "material-symbols:group",
+		},
+		{
+			name: "关于",
+			url: "/about/",
+			icon: "material-symbols:person",
+		},
+		{
+			name: "联系",
+			url: "mailto:lovedog@qwq.re",
+			icon: "material-symbols:mail",
+			external: true,
+		},
 		{
 			name: "GitHub",
-			url: "https://github.com/your-username", // TODO: 换成你的 GitHub 主页
+			url: "https://github.com/LoveDogTwT",
 			icon: "fa7-brands:github",
 			external: true,
 		},

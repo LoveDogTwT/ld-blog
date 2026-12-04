@@ -18,8 +18,10 @@ Hi，我是 **LD**。
 
 ## 联系我
 
-- GitHub：[your-username](https://github.com/your-username)（记得换成你自己的主页）
-- 邮箱：you@example.com（记得换成你自己的邮箱）
+- GitHub：[LoveDogTwT](https://github.com/LoveDogTwT)
+- X：[@LovedogGetOwO](https://x.com/LovedogGetOwO)
+- Bilibili：[298893454](https://space.bilibili.com/298893454)
+- 邮箱：lovedog@qwq.re
 
 > [!NOTE]
 > 这个页面在 `src/content/spec/about.md`，直接编辑 Markdown 就能更新。

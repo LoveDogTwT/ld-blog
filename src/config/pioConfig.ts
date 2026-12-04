@@ -2,7 +2,7 @@ import type { PioConfig } from "../types/config";
 
 // Pio 看板娘配置
 export const pioConfig: PioConfig = {
-	enable: true, // 启用看板娘
+	enable: false, // 桌面看板娘开关：代码保留，仅隐藏显示
 	models: ["/pio/models/NOIR/noir.model3.json"], // 默认模型路径
 	position: "right", // 模型位置（左侧会挡住侧边栏的个人资料卡片）
 	width: 280, // 默认宽度

@@ -45,6 +45,13 @@ interface Props {
 
 // 获取 banner 图片
 const bannerImages = await getBannerImages(siteConfig);
+const hasBannerImages =
+	(Array.isArray(bannerImages.desktop)
+		? bannerImages.desktop.filter(Boolean).length > 0
+		: Boolean(bannerImages.desktop)) ||
+	(Array.isArray(bannerImages.mobile)
+		? bannerImages.mobile.filter(Boolean).length > 0
+		: Boolean(bannerImages.mobile));
 
 const {
 	title,
@@ -148,13 +155,15 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 		</div>
 	</div>
 
-	<!-- Banner 组件 -->
-	<Banner
-		bannerImages={bannerImages}
-		mobileNonHomeBannerClass={mobileNonHomeBannerClass}
-		showTextOverlay={isHomePage &&
-			(siteConfig.banner.homeText?.enable ?? false)}
-	/>
+	<!-- Banner 组件（未配置图片时不渲染） -->
+	{hasBannerImages && (
+		<Banner
+			bannerImages={bannerImages}
+			mobileNonHomeBannerClass={mobileNonHomeBannerClass}
+			showTextOverlay={isHomePage &&
+				(siteConfig.banner.homeText?.enable ?? false)}
+		/>
+	)}
 
 	<!-- Main content -->
 	<div

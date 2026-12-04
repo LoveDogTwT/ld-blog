@@ -17,6 +17,7 @@ const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 import { PAGE_WIDTH } from "../constants/constants";
 import "../styles/variables.styl";
 import "../styles/main.css";
+import "../styles/custom-theme.css";
 import "../styles/banner.css";
 import "../styles/transition.css";
 import "../styles/widget-responsive.css";
@@ -331,10 +332,14 @@ const bannerOffset =
 <script>
 	// Swup 页面过渡管理器 - 统一入口
 	// 所有功能已重构为模块化架构，详见 src/scripts/ 目录
+	import { setupReveal } from "../scripts/reveal";
 	import { initSwupManager } from "../scripts/swup-manager";
 
 	// 初始化 Swup 管理器
 	initSwupManager();
+
+	// 首页区块滚动入场动画（挂在 Swup page:view 上）
+	setupReveal();
 </script>
 
 <!-- 基于 Mizuki 原有交互，为超过阈值的代码块自动启用折叠 -->

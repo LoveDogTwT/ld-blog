@@ -1,0 +1,80 @@
+/* 蓝白 · 日系清新：全站底色
+ * 只负责氛围底色，具体组件样式仍走主题变量，切换深浅色都成立。 */
+
+body {
+	background-color: #f6faff;
+	background-image:
+		radial-gradient(
+			1100px 520px at 6% -10%,
+			rgba(170, 210, 255, 0.45),
+			transparent 62%
+		),
+		radial-gradient(
+			900px 480px at 102% -4%,
+			rgba(196, 226, 255, 0.4),
+			transparent 60%
+		),
+		radial-gradient(
+			1000px 620px at 50% 112%,
+			rgba(214, 236, 255, 0.36),
+			transparent 65%
+		),
+		linear-gradient(180deg, #f3f9ff 0%, #fbfdff 46%, #f1f8ff 100%);
+	background-attachment: fixed;
+}
+
+:root.dark body {
+	background-color: #0b1220;
+	background-image:
+		radial-gradient(
+			1000px 500px at 8% -8%,
+			rgba(56, 104, 172, 0.28),
+			transparent 62%
+		),
+		radial-gradient(
+			900px 460px at 100% 0%,
+			rgba(48, 88, 152, 0.24),
+			transparent 60%
+		),
+		radial-gradient(
+			900px 560px at 50% 110%,
+			rgba(40, 80, 144, 0.22),
+			transparent 65%
+		),
+		linear-gradient(180deg, #0b1220 0%, #0d1526 48%, #0a1120 100%);
+}
+
+/* 无侧栏时的内容宽度：超宽屏下保持简洁，文章正文另设阅读宽度 */
+#content-wrapper {
+	max-width: 1200px;
+	margin-inline: auto;
+}
+
+#post-container {
+	max-width: 840px;
+	margin-inline: auto;
+}
+
+/* 首页区块滚动入场（由 src/scripts/reveal.ts 控制） */
+html.reveal-ready [data-reveal] {
+	opacity: 0;
+	transform: translateY(22px);
+	transition:
+		opacity 0.7s cubic-bezier(0.2, 0.7, 0.3, 1),
+		transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+	transition-delay: var(--reveal-delay, 0ms);
+	will-change: opacity, transform;
+}
+
+html.reveal-ready [data-reveal].is-revealed {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.reveal-ready [data-reveal] {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
