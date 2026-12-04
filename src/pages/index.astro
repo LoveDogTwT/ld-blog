@@ -8,6 +8,7 @@ import {
 	doujinProjects,
 	type DoujinProjectStatus,
 } from "../config/projectsConfig";
+import { travelConfig, travelPlaces } from "../config/travelConfig";
 import { getSortedPostsList } from "../utils/content-utils";
 import { formatDateToYYYYMMDD } from "../utils/date-utils";
 
@@ -15,13 +16,61 @@ const allPosts = (await getSortedPostsList()).filter((post) => !post.data.draft)
 const latestPosts = allPosts.slice(0, 3);
 const heroChips = homeLinks
 	.filter((link) => link.url.startsWith("http"))
-	.slice(0, 6);
+	.slice(0, 9);
+const heroChipOrbits = [
+	{ angle: -90, radius: 42, tilt: 0 },
+	{ angle: -48, radius: 44, tilt: 2 },
+	{ angle: -8, radius: 39, tilt: -1.5 },
+	{ angle: 31, radius: 47, tilt: 2 },
+	{ angle: 69, radius: 42, tilt: -1.5 },
+	{ angle: 110, radius: 44, tilt: 1 },
+	{ angle: 149, radius: 39, tilt: -2 },
+	{ angle: 189, radius: 40, tilt: 1.5 },
+	{ angle: 230, radius: 43, tilt: -1 },
+];
+const heroChipPositions = heroChips.map((_, index) => {
+	const orbit = heroChipOrbits[index] ?? { angle: -90, radius: 42, tilt: 0 };
+	const angle = (orbit.angle * Math.PI) / 180;
+	return {
+		x: 50 + Math.cos(angle) * orbit.radius,
+		y: 50 + Math.sin(angle) * orbit.radius,
+		tilt: orbit.tilt,
+	};
+});
 const contactSocials = heroChips.slice(0, 4);
 const mailHref =
 	homeLinks.find((link) => link.url.startsWith("mailto:"))?.url ??
 	"mailto:lovedog@qwq.re";
-const postCount = String(allPosts.length).padStart(2, "0");
-const platformCount = String(homeLinks.length).padStart(2, "0");
+const MAP = {
+	width: 800,
+	height: 500,
+	west: 95,
+	east: 146,
+	north: 47,
+	south: 16,
+};
+const projectTravelPoint = (place: { lat: number; lon: number }) => ({
+	x: ((place.lon - MAP.west) / (MAP.east - MAP.west)) * MAP.width,
+	y: ((MAP.north - place.lat) / (MAP.north - MAP.south)) * MAP.height,
+});
+const travelMarkers = travelPlaces.map((place) => ({
+	...place,
+	...projectTravelPoint(place),
+}));
+const travelRoute = travelMarkers.reduce((path, point, index) => {
+	if (index === 0) {
+		return `M${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+	}
+	const previous = travelMarkers[index - 1]!;
+	const cx = (previous.x + point.x) / 2;
+	const cy = Math.max(
+		24,
+		Math.min(previous.y, point.y) -
+			Math.abs(point.x - previous.x) * 0.18 -
+			14,
+	);
+	return `${path} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+}, "");
 const projectStatusTone: Record<DoujinProjectStatus, string> = {
 	进行中: "is-active",
 	筹备中: "is-planned",
@@ -72,18 +121,14 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 					</div>
 
 					<dl class="hero-stats">
-						<div>
-							<dt>{postCount}</dt>
-							<dd>篇文章</dd>
-						</div>
-						<div>
-							<dt>{platformCount}</dt>
-							<dd>个平台</dd>
-						</div>
-						<div>
-							<dt>∞</dt>
-							<dd>好奇心</dd>
-						</div>
+						{
+							homeIntro.stats.map((stat) => (
+								<div>
+									<dt>{stat.value}</dt>
+									<dd>{stat.label}</dd>
+								</div>
+							))
+						}
 					</dl>
 				</div>
 
@@ -105,21 +150,29 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 					</div>
 
 					{
-						heroChips.map((chip, index) => (
-							<a
-								class={`chip chip-${index + 1}`}
-								href={chip.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={chip.name}
-								style={`--accent:${chip.accent}`}
-							>
-								<span class="chip-icon">
-									<Icon name={chip.icon} />
+						heroChips.map((chip, index) => {
+							const position = heroChipPositions[index]!;
+							return (
+								<span
+									class="chip-slot"
+									style={`--chip-x:${position.x.toFixed(2)}%;--chip-y:${position.y.toFixed(2)}%;--chip-delay:${index * -0.6}s`}
+								>
+									<a
+										class="chip"
+										href={chip.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={chip.name}
+										style={`--accent:${chip.accent};--chip-tilt:${position.tilt}deg`}
+									>
+										<span class="chip-icon">
+											<Icon name={chip.icon} />
+										</span>
+										<span class="chip-name">{chip.name}</span>
+									</a>
 								</span>
-								<span class="chip-name">{chip.name}</span>
-							</a>
-						))
+							);
+						})
 					}
 
 					<span class="spark sp-1" aria-hidden="true">✦</span>
@@ -293,9 +346,6 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 				<p class="eyebrow"><span class="eyebrow-line"></span>FIND ME</p>
 				<h2>{homeIntro.linksLabel}<span class="dot">.</span></h2>
 			</div>
-			<p class="section-sub" data-reveal style="--reveal-delay: 80ms">
-				比起算法推荐，我更期待一次真正的打招呼。
-			</p>
 
 			<div class="platform-grid">
 				{
@@ -322,6 +372,92 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 						</a>
 					))
 				}
+			</div>
+		</section>
+
+		<!-- ── Travel ── -->
+		<section id="travel" class="section travel">
+			<div class="section-head section-head-row" data-reveal>
+				<div>
+					<p class="eyebrow">
+						<span class="eyebrow-line"></span>TRAVEL
+					</p>
+					<h2>{travelConfig.label}<span class="dot">.</span></h2>
+				</div>
+				<span class="section-count">
+					{String(travelPlaces.length).padStart(2, "0")} 个地方
+				</span>
+			</div>
+			<p class="section-sub" data-reveal style="--reveal-delay: 80ms">
+				{travelConfig.sub}
+			</p>
+			<p class="travel-hint" data-reveal style="--reveal-delay: 120ms">
+				<span aria-hidden="true">※</span>{travelConfig.note}
+			</p>
+
+				<div class="travel-card" data-reveal>
+					<div class="travel-map">
+						<img
+							class="travel-dots"
+							src="/assets/travel/east-asia-dots.svg"
+							alt=""
+							loading="eager"
+							decoding="async"
+						/>
+						<svg
+							class="travel-route"
+							viewBox="0 0 800 500"
+							preserveAspectRatio="none"
+							aria-hidden="true"
+						>
+							<path d={travelRoute} />
+						</svg>
+						<span class="travel-plane" aria-hidden="true">✈</span>
+						<span class="travel-map-note">{travelConfig.mapNote}</span>
+						<span class="travel-compass" aria-hidden="true">
+							<b>N</b><span>↑</span>
+						</span>
+						{
+							travelMarkers.map((place, index) => (
+								<span
+									class="travel-pin"
+									style={`left:${(place.x / MAP.width) * 100}%;top:${(place.y / MAP.height) * 100}%;--pin:${index}`}
+									data-name={place.name}
+								>
+									<span class="travel-pin-dot">
+										{String(index + 1).padStart(2, "0")}
+									</span>
+								</span>
+							))
+						}
+					</div>
+
+				<div class="travel-side">
+					<ul class="travel-list">
+						{
+							travelPlaces.map((place, index) => (
+								<li>
+									<span class="travel-num">
+										{String(index + 1).padStart(2, "0")}
+									</span>
+									<span class="travel-name">{place.name}</span>
+									<span class="travel-region">
+										{place.region}
+									</span>
+								</li>
+							))
+						}
+					</ul>
+					<div class="travel-next">
+						<span class="travel-next-label">
+							{travelConfig.nextLabel}
+						</span>
+						<span class="travel-next-value">
+							{travelConfig.nextValue}
+						</span>
+						<span class="travel-next-line" aria-hidden="true"></span>
+					</div>
+				</div>
 			</div>
 		</section>
 
@@ -905,8 +1041,17 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		box-shadow: 0 8px 18px rgba(120, 160, 220, 0.3);
 	}
 
-	.chip {
+	.chip-slot {
 		position: absolute;
+		top: var(--chip-y);
+		left: var(--chip-x);
+		z-index: 3;
+		display: block;
+		transform: translate(-50%, -50%);
+	}
+
+	.chip {
+		position: relative;
 		z-index: 3;
 		display: inline-flex;
 		align-items: center;
@@ -919,7 +1064,14 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		color: var(--ink);
 		font-size: 0.72rem;
 		font-weight: 600;
+		rotate: var(--chip-tilt, 0deg);
+		transition: rotate 0.2s ease;
 		animation: float 6s ease-in-out infinite alternate;
+		animation-delay: var(--chip-delay, 0s);
+	}
+
+	.chip:hover {
+		rotate: 0deg;
 	}
 
 	.chip-icon {
@@ -940,41 +1092,6 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 
 	.chip-name {
 		white-space: nowrap;
-	}
-
-	.chip-1 {
-		top: 6%;
-		left: -2%;
-	}
-
-	.chip-2 {
-		top: 0;
-		right: 17%;
-		animation-delay: -1.5s;
-	}
-
-	.chip-3 {
-		top: 42%;
-		left: -8%;
-		animation-delay: -3s;
-	}
-
-	.chip-4 {
-		top: 38%;
-		right: -7%;
-		animation-delay: -4.5s;
-	}
-
-	.chip-5 {
-		bottom: 16%;
-		left: 4%;
-		animation-delay: -2s;
-	}
-
-	.chip-6 {
-		right: 0;
-		bottom: 6%;
-		animation-delay: -5s;
 	}
 
 	.spark {
@@ -1523,6 +1640,306 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		animation-delay: -1.4s;
 	}
 
+	/* ── Travel ── */
+	.travel .section-sub {
+		margin-bottom: 0.5rem;
+	}
+
+	.travel-hint {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 1.7rem;
+		color: var(--muted);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+	}
+
+	.travel-hint span {
+		color: var(--blue);
+		font-size: 0.85rem;
+	}
+
+	.travel-card {
+		display: grid;
+		grid-template-columns: 1.4fr 0.6fr;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 1.4rem;
+		background: var(--surface);
+	}
+
+	.travel-map {
+		position: relative;
+		aspect-ratio: 8 / 5;
+		overflow: hidden;
+		background:
+			radial-gradient(
+				circle at 20% 15%,
+				color-mix(in oklab, var(--blue) 10%, transparent),
+				transparent 55%
+			),
+			linear-gradient(
+				135deg,
+				color-mix(in oklab, var(--blue) 7%, var(--surface)),
+				var(--surface) 55%,
+				color-mix(in oklab, #ff9ec4 6%, var(--surface))
+			);
+	}
+
+	.travel-map::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(
+			color-mix(in oklab, var(--blue) 22%, transparent) 1px,
+			transparent 1px
+		);
+		background-size: 26px 26px;
+		opacity: 0.22;
+		pointer-events: none;
+	}
+
+	.travel-dots,
+	.travel-route {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.travel-dots {
+		object-fit: fill;
+		opacity: 0.96;
+		-webkit-mask-image: radial-gradient(
+			ellipse at 50% 48%,
+			#000 52%,
+			transparent 100%
+		);
+		mask-image: radial-gradient(
+			ellipse at 50% 48%,
+			#000 52%,
+			transparent 100%
+		);
+		pointer-events: none;
+	}
+
+	:global(.dark) .travel-dots {
+		opacity: 0.78;
+	}
+
+	.travel-route {
+		z-index: 1;
+	}
+
+	.travel-route path {
+		fill: none;
+		stroke: color-mix(in oklab, var(--blue) 60%, transparent);
+		stroke-width: 1.6;
+		stroke-dasharray: 5 8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.travel-map-note,
+	.travel-compass {
+		z-index: 3;
+	}
+
+	.travel-plane {
+		position: absolute;
+		top: 24%;
+		left: 70%;
+		z-index: 2;
+		color: color-mix(in oklab, var(--blue) 80%, #64748b);
+		font-size: 0.85rem;
+		transform: rotate(-12deg);
+		animation: plane-float 6s ease-in-out infinite alternate;
+	}
+
+	.travel-map-note {
+		position: absolute;
+		left: 1rem;
+		bottom: 0.9rem;
+		color: var(--muted);
+		font-size: 0.55rem;
+		letter-spacing: 0.18em;
+	}
+
+	.travel-compass {
+		position: absolute;
+		top: 0.9rem;
+		right: 1rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		color: color-mix(in oklab, var(--blue) 70%, var(--muted));
+		font-size: 0.55rem;
+		letter-spacing: 0.1em;
+		line-height: 1.1;
+	}
+
+	.travel-compass span {
+		font-size: 0.8rem;
+	}
+
+	.travel-pin {
+		position: absolute;
+		z-index: 2;
+		transform: translate(-50%, -50%);
+	}
+
+	.travel-pin-dot {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border: 1px solid color-mix(in oklab, var(--blue) 35%, var(--surface));
+		border-radius: 50%;
+		background: var(--surface);
+		box-shadow: 0 6px 14px -6px
+			color-mix(in oklab, var(--blue) 60%, transparent);
+		color: var(--blue);
+		font-family: var(--font-display);
+		font-size: 0.55rem;
+		font-weight: 700;
+		transition:
+			transform 0.2s ease,
+			background 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.travel-pin:hover .travel-pin-dot {
+		transform: scale(1.12);
+		background: var(--blue);
+		color: #ffffff;
+	}
+
+	.travel-pin::after {
+		content: attr(data-name);
+		position: absolute;
+		bottom: calc(100% + 7px);
+		left: 50%;
+		padding: 0.2rem 0.45rem;
+		border-radius: 6px;
+		background: var(--ink);
+		color: var(--surface);
+		font-size: 0.6rem;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transform: translateX(-50%) translateY(4px);
+		transition:
+			opacity 0.2s ease,
+			transform 0.2s ease;
+	}
+
+	.travel-pin:hover::after {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
+	}
+
+	:global(html.reveal-ready) [data-reveal]:not(.is-revealed) .travel-pin {
+		opacity: 0;
+	}
+
+	:global(html.reveal-ready) [data-reveal].is-revealed .travel-pin {
+		animation: pin-in 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+		animation-delay: calc(0.15s + var(--pin) * 60ms);
+	}
+
+	.travel-side {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 1.3rem 1.4rem;
+		border-left: 1px dashed var(--line);
+	}
+
+	.travel-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.travel-list li {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.52rem 0;
+		border-bottom: 1px dashed var(--line);
+	}
+
+	.travel-list li:last-child {
+		border-bottom: none;
+	}
+
+	.travel-num {
+		color: color-mix(in oklab, var(--blue) 60%, var(--muted));
+		font-family: var(--font-display);
+		font-size: 0.58rem;
+		letter-spacing: 0.06em;
+	}
+
+	.travel-name {
+		color: var(--ink);
+		font-size: 0.86rem;
+		font-weight: 600;
+	}
+
+	.travel-region {
+		margin-left: auto;
+		padding: 0.12rem 0.42rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--blue) 8%, var(--surface));
+		color: color-mix(in oklab, var(--blue) 70%, var(--muted));
+		font-size: 0.58rem;
+	}
+
+	.travel-next {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 0.9rem;
+		padding-top: 0.8rem;
+		border-top: 1px dashed var(--line);
+		color: var(--muted);
+		font-size: 0.62rem;
+		letter-spacing: 0.08em;
+	}
+
+	.travel-next-value {
+		color: var(--blue);
+		font-weight: 700;
+	}
+
+	.travel-next-line {
+		flex: 1;
+		height: 1px;
+		background: linear-gradient(90deg, var(--line), transparent);
+	}
+
+	@keyframes pin-in {
+		from {
+			opacity: 0;
+			transform: translate(-50%, -50%) scale(0.6);
+		}
+		to {
+			opacity: 1;
+			transform: translate(-50%, -50%) scale(1);
+		}
+	}
+
+	@keyframes plane-float {
+		from {
+			transform: translateY(0) rotate(-12deg);
+		}
+		to {
+			transform: translateY(-6px) rotate(-12deg);
+		}
+	}
+
 	/* ── Contact ── */
 	.contact-card {
 		position: relative;
@@ -1817,6 +2234,25 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 
+		.travel-card {
+			grid-template-columns: 1fr;
+		}
+
+		.travel-map {
+			aspect-ratio: 8 / 5;
+		}
+
+		.travel-side {
+			border-top: 1px dashed var(--line);
+			border-left: none;
+		}
+
+		.travel-list {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 1.6rem;
+		}
+
 		.section {
 			padding: 4rem 0;
 		}
@@ -1849,12 +2285,48 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		}
 
 		.hero-visual {
-			max-width: 340px;
+			max-width: 350px;
+			margin-top: 1rem;
+		}
+
+		.stage-avatar {
+			width: 44%;
+			padding: 5px;
+		}
+
+		.stage-avatar img {
+			border-width: 5px;
+		}
+
+		.stage-glow {
+			width: 62%;
+			height: 62%;
+		}
+
+		.orbit-1 {
+			width: 62%;
+			height: 62%;
+		}
+
+		.orbit-2 {
+			width: 96%;
+			height: 96%;
+		}
+
+		.stage-flower {
+			width: 32px;
+			height: 32px;
+			font-size: 0.82rem;
 		}
 
 		.chip {
-			padding: 0.32rem;
+			justify-content: center;
+			width: 56px;
+			height: 56px;
+			padding: 0;
 			border-radius: 50%;
+			border-color: color-mix(in oklab, var(--blue) 16%, var(--surface));
+			box-shadow: 0 12px 26px -14px rgba(60, 110, 190, 0.55);
 		}
 
 		.chip-name {
@@ -1862,8 +2334,9 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		}
 
 		.chip-icon {
-			width: 28px;
-			height: 28px;
+			width: 38px;
+			height: 38px;
+			font-size: 1.15rem;
 		}
 
 		.scroll-hint {
@@ -1873,6 +2346,57 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		.section-head-row {
 			flex-direction: column;
 			align-items: flex-start;
+		}
+
+		.travel-map {
+			aspect-ratio: 4 / 3;
+		}
+
+		.travel-pin-dot {
+			width: 18px;
+			height: 18px;
+			font-size: 0.5rem;
+		}
+
+		.travel-pin::after {
+			display: none;
+		}
+
+		.travel-plane {
+			top: 24%;
+			left: 68%;
+			font-size: 0.75rem;
+		}
+
+		.travel-map-note {
+			left: 0.7rem;
+			bottom: 0.7rem;
+			font-size: 0.5rem;
+		}
+
+		.travel-compass {
+			top: 0.7rem;
+			right: 0.7rem;
+		}
+
+		.travel-side {
+			padding: 1rem;
+		}
+
+		.travel-list {
+			column-gap: 1rem;
+		}
+
+		.travel-list li {
+			padding: 0.42rem 0;
+		}
+
+		.travel-name {
+			font-size: 0.8rem;
+		}
+
+		.travel-region {
+			font-size: 0.54rem;
 		}
 
 		.facts {
@@ -1914,6 +2438,10 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		.platform-grid {
 			grid-template-columns: 1fr;
 		}
+
+		.travel-list {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -1926,7 +2454,8 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		.petal,
 		.scroll-arrow,
 		.live-dot,
-		.project-empty-spark {
+		.project-empty-spark,
+		.travel-plane {
 			animation: none;
 		}
 
@@ -1938,6 +2467,11 @@ const projectStatusTone: Record<DoujinProjectStatus, string> = {
 		:global(html.reveal-ready) [data-reveal] .eyebrow-line {
 			transform: none;
 			transition: none;
+		}
+
+		:global(html.reveal-ready) [data-reveal] .travel-pin {
+			opacity: 1;
+			animation: none;
 		}
 	}
 </style>

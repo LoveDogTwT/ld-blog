@@ -1,8 +1,8 @@
-# LD AIGO
+# It's AIGO !
 
 基于 [Mizuki](https://github.com/LyraVoid/Mizuki) 主题的个人博客，使用 **Astro** 构建，部署在 **Vercel**。
 
-首页是官网式的单页 Landing：首屏大标题 + 头像视觉 + 浮动平台标签，下方依次是 About / Find Me / Notes / Contact 分区块；整体蓝白配色、无侧栏。文章通过「文章 / 归档」页浏览。
+首页是官网式的单页 Landing：首屏大标题 + 头像视觉 + 浮动平台标签，下方依次是 About / Projects / Find Me / Travel / Notes / Contact 分区块；整体蓝白配色、无侧栏。文章通过「文章 / 归档」页浏览。
 
 > 界面语言为简体中文；文章内容中英文均可，frontmatter 里的 `lang` 字段用于标注文章语言。
 
@@ -48,6 +48,7 @@ pnpm check      # Astro 类型检查
 | `src/config/siteConfig.ts` | 站点标题、副标题、URL、语言、主题色、功能页开关 |
 | `src/config/homeLinksConfig.ts` | **首页**：首屏文案、关于我段落、各平台入口（名称/链接/图标/颜色） |
 | `src/config/projectsConfig.ts` | **首页企划板块**：同人企划条目（标题/简介/状态/标签/封面/链接） |
+| `src/config/travelConfig.ts` | **首页旅行地图**：地点列表、区域与经纬度 |
 | `src/pages/index.astro` | 首页官网式布局与样式 |
 | `src/config/profileConfig.ts` | 头像、昵称、简介、社交链接 |
 | `src/config/navBarConfig.ts` | 顶部导航栏 |
@@ -95,6 +96,16 @@ pnpm check      # Astro 类型检查
 ```
 
 数组为空时，首页会自动显示「新的同人企划筹备中」的空态卡片。
+
+### 旅行地图
+
+`src/config/travelConfig.ts` 中的 `travelPlaces` 控制地点列表与地图落点：
+
+```ts
+{ name: "云南", region: "西南", lat: 25.0, lon: 101.5 }
+```
+
+`lat` / `lon` 是真实经纬度，首页会按同一套投影换算成地图位置。当前地图范围：东经 95°–146°，北纬 16°–47°（中国东部与日本）；`travelConfig` 控制标题、说明、地图标注和「下一站」文案。
 
 ## 写一篇新文章
 

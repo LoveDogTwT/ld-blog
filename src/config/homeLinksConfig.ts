@@ -20,12 +20,18 @@ export interface HomeLink {
 	external?: boolean;
 }
 
+export interface HomeStat {
+	value: string;
+	label: string;
+}
+
 export interface HomeIntro {
 	heroLatin: string;
 	handle: string;
 	handleUrl: string;
 	tagline: string;
 	meta: string;
+	stats: HomeStat[];
 	about: string[];
 	linksLabel: string;
 	projectsLabel: string;
@@ -36,14 +42,20 @@ export interface HomeIntro {
 }
 
 export const homeIntro: HomeIntro = {
-	heroLatin: "LOVEDOG · LD AIGO",
+	heroLatin: "爱狗 ▪ AIGO ▪ LOVEDOG",
 	handle: "@LoveDogTwT",
 	handleUrl: "https://github.com/LoveDogTwT",
-	tagline: "在代码与生活之间，认真收集每一点可爱。",
-	meta: "代码 · 设计 · 生活记录",
+	tagline: "在每一个日常中，留下我们追寻奇迹的足迹",
+	meta: "代码 · 创造 ▪ 设计 · 生活",
+	stats: [
+		{ value: "25%", label: "浓缩咖啡" },
+		{ value: "25%", label: "奶泡" },
+		{ value: "50%", label: "甜牛奶" },
+	],
 	about: [
-		"我是 LD，一个喜欢写代码、也喜欢记录生活的人。白天和代码打交道，晚上把脑子里冒出来的想法写成文章。",
-		"这个站点是我的数字客厅：放文章、项目和那些不想忘记的小事。欢迎随便逛逛，也欢迎来找我聊天。",
+		"屏幕前的朋友你好呀~这里是 爱狗 ，喜欢享受糖，牛奶，和轻松愉快的创作生活φ(゜▽゜*)♪",
+		"平时主要会玩玩音游，看看游戏开发部的孩子们，听听歌",
+		"感谢你查看这个博客页面ya~其实其实我也不知道该写点什么好233",
 	],
 	linksLabel: "在这些地方找到我",
 	projectsLabel: "近期企划",
@@ -100,6 +112,30 @@ export const homeLinks: HomeLink[] = [
 		url: "https://x.com/LovedogGetOwO",
 		icon: "fa7-brands:x-twitter",
 		accent: "#1d1f23",
+		external: true,
+	},
+	{
+		name: "YouTube",
+		description: "视频与直播",
+		url: "https://www.youtube.com/@LoveDog-GDD",
+		icon: "fa7-brands:youtube",
+		accent: "#ff0033",
+		external: true,
+	},
+	{
+		name: "NicoNico",
+		description: "生放送与投稿",
+		url: "https://www.nicovideo.jp/user/126097964",
+		icon: "simple-icons:niconico",
+		accent: "#3a3a3a",
+		external: true,
+	},
+	{
+		name: "Pixiv",
+		description: "插画与作品",
+		url: "https://www.pixiv.net/users/66113907",
+		icon: "fa7-brands:pixiv",
+		accent: "#0096fa",
 		external: true,
 	},
 	{

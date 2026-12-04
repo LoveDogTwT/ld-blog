@@ -4,7 +4,7 @@ import type { SiteConfig } from "../types/config";
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 
 export const siteConfig: SiteConfig = {
-	title: "LD AIGO",
+	title: "It's AIGO !",
 	subtitle: "写点代码，也写点生活",
 	siteURL: "https://lovedog.blog.tendouaris.fans/", // 站点正式域名，必须以斜杠结尾
 	siteStartDate: "2026-11-27", // 站点开始运行日期，用于站点统计组件计算运行天数
@@ -35,7 +35,7 @@ export const siteConfig: SiteConfig = {
 		// 显示模式："text-icon" 显示图标+文本，"logo" 仅显示Logo
 		mode: "logo",
 		// 顶栏标题文本
-		text: "LD AIGO",
+		text: "It's AIGO !",
 		// 顶栏标题图标路径，默认使用 public/assets/home/home.webp
 		icon: "assets/home/ld-avatar.webp",
 		// 网站Logo图片路径
