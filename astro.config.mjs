@@ -205,7 +205,8 @@ export default defineConfig({
 		svelte({
 			preprocess: vitePreprocess(),
 		}),
-		sitemap(),
+		// /swisrola 是只凭链接访问的隐藏页，不进站点地图
+		sitemap({ filter: (page) => !page.includes("/swisrola") }),
 		mdx(),
 	],
 	markdown: {
