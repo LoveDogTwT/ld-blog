@@ -62,7 +62,7 @@ export const homeIntro: HomeIntro = {
 	projectsSub: "正在进行的同人企划与创作记录，点击卡片可以跳转到企划主页或归档。",
 	projectsEmptyTitle: "新的同人企划筹备中",
 	projectsEmptyDesc: "设定和第一版草图正在整理，完成后会在这里放出。",
-	footnote: "愿每一次相遇都温柔",
+	footnote: "与你的日常就是奇迹，愿此行终抵群星",
 };
 
 export const homeLinks: HomeLink[] = [

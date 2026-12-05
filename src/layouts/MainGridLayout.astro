@@ -248,6 +248,7 @@ const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 					<div
 						id="content-wrapper"
 						class="onload-animation transition-leaving"
+						data-page-type={isHomePage ? "home" : "sub"}
 					>
 						<div
 							id="page-overlay-data"

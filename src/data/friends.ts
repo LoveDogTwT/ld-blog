@@ -20,7 +20,16 @@ export interface FriendItem {
 // 	siteurl: "https://example.com",
 // 	tags: ["Blog"],
 // },
-export const friendsData: FriendItem[] = [];
+export const friendsData: FriendItem[] = [
+	{
+		id: 1,
+		title: "梦夜の小窝",
+		imgurl: "/images/friends/dreamnight.webp",
+		desc: "DreamNight's Blog",
+		siteurl: "https://blog.dreamnight.net.cn/",
+		tags: ["Blog"],
+	},
+];
 
 // 获取所有友情链接数据
 export function getFriendsList(): FriendItem[] {

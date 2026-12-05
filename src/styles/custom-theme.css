@@ -78,3 +78,110 @@ html.reveal-ready [data-reveal].is-revealed {
 		transition: none;
 	}
 }
+
+/* ── 子页面：与首页同源的蓝白装饰，但更克制 ── */
+:root {
+	--font-display:
+		"Inter", "SF Pro Display", "Segoe UI", "PingFang SC",
+		"Microsoft YaHei", system-ui, sans-serif;
+}
+
+#content-wrapper[data-page-type="sub"] {
+	position: relative;
+	padding: 1.1rem 0.75rem 1.6rem;
+	border-radius: 2rem;
+	background-image:
+		radial-gradient(
+			1000px 480px at 8% -8%,
+			color-mix(in oklab, var(--primary) 8%, transparent),
+			transparent 56%
+		),
+		radial-gradient(
+			900px 460px at 100% 0%,
+			color-mix(in oklab, #ff9ec4 7%, transparent),
+			transparent 54%
+		),
+		radial-gradient(
+			color-mix(in oklab, var(--primary) 13%, transparent) 1px,
+			transparent 1px
+		);
+	background-size: auto, auto, 26px 26px;
+}
+
+#content-wrapper[data-page-type="sub"]::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 15%;
+	right: 15%;
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		transparent,
+		color-mix(in oklab, var(--primary) 45%, transparent),
+		transparent
+	);
+	pointer-events: none;
+}
+
+.subpage-hero {
+	margin: 0.4rem 0 1.35rem;
+}
+
+.subpage-hero h1 {
+	margin: 0;
+	color: var(--deep-text);
+	font-family: var(--font-display);
+	font-size: clamp(2.4rem, 5vw, 3.4rem);
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 1.1;
+}
+
+.subpage-hero h1::after {
+	content: "";
+	display: block;
+	width: 2.6rem;
+	height: 3px;
+	margin-top: 0.7rem;
+	border-radius: 999px;
+	background: linear-gradient(
+		90deg,
+		var(--primary),
+		color-mix(in oklab, #ff9ec4 45%, transparent)
+	);
+}
+
+#content-wrapper[data-page-type="sub"] .card-base {
+	border: 1px solid transparent;
+	background:
+		linear-gradient(
+				color-mix(in oklab, var(--card-bg) 94%, transparent),
+				color-mix(in oklab, var(--card-bg) 94%, transparent)
+			)
+			padding-box,
+		linear-gradient(
+				135deg,
+				color-mix(in oklab, var(--primary) 26%, transparent),
+				color-mix(in oklab, #ff9ec4 20%, transparent) 55%,
+				color-mix(in oklab, var(--primary) 22%, transparent)
+			)
+			border-box;
+	box-shadow: 0 22px 60px -46px
+		color-mix(in oklab, var(--primary) 65%, transparent);
+	backdrop-filter: blur(10px);
+}
+
+#content-wrapper[data-page-type="sub"] .card-base h1 {
+	font-family: var(--font-display);
+	font-size: clamp(2rem, 4vw, 2.8rem);
+	font-weight: 800;
+	letter-spacing: -0.03em;
+}
+
+@media (max-width: 640px) {
+	#content-wrapper[data-page-type="sub"] {
+		padding: 0.7rem 0.45rem 1.2rem;
+		border-radius: 1.4rem;
+	}
+}

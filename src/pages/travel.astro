@@ -1,0 +1,155 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+import { travelPlaces } from "../config/travelConfig";
+---
+
+<MainGridLayout title="旅行相册">
+	<div class="subpage-hero">
+		<h1>旅行相册</h1>
+	</div>
+
+	<div class="album-list">
+		{
+			travelPlaces.map((place) => (
+				<section class="album-section" id={place.slug}>
+					<div class="album-head">
+						<h2>{place.name}</h2>
+						<span class="album-region">{place.region}</span>
+					</div>
+
+					{place.cities && place.cities.length > 0 && (
+						<div class="album-cities">
+							{place.cities.map((city) => (
+								<span class="album-city">{city}</span>
+							))}
+						</div>
+					)}
+
+					{place.albumImages && place.albumImages.length > 0 ? (
+						<div class="album-grid">
+							{place.albumImages.map((src) => (
+								<figure class="album-photo">
+									<img
+										src={src}
+										alt={place.name}
+										loading="lazy"
+									/>
+								</figure>
+							))}
+						</div>
+					) : (
+						<div class="album-empty">暂无照片</div>
+					)}
+				</section>
+			))
+		}
+	</div>
+</MainGridLayout>
+
+<style>
+	.album-list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.album-section {
+		padding: 1.4rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 1.2rem;
+		background: var(--card-bg);
+		scroll-margin-top: 6rem;
+	}
+
+	.album-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.album-head h2 {
+		margin: 0;
+		color: var(--deep-text);
+		font-family: var(--font-display, sans-serif);
+		font-size: 1.5rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+
+	.album-region {
+		padding: 0.16rem 0.5rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--primary) 8%, var(--card-bg));
+		color: var(--primary);
+		font-size: 0.62rem;
+	}
+
+	.album-cities {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.75rem;
+	}
+
+	.album-city {
+		padding: 0.16rem 0.52rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--primary) 6%, var(--card-bg));
+		color: var(--deep-text);
+		font-size: 0.68rem;
+	}
+
+	.album-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+
+	.album-photo {
+		overflow: hidden;
+		margin: 0;
+		border-radius: 0.75rem;
+		background: var(--btn-regular-bg);
+	}
+
+	.album-photo img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.album-empty {
+		display: grid;
+		place-items: center;
+		min-height: 150px;
+		margin-top: 1rem;
+		border: 1px dashed var(--line-divider);
+		border-radius: 0.9rem;
+		color: var(--content-meta);
+		font-size: 0.78rem;
+	}
+
+	@media (max-width: 900px) {
+		.album-list {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.album-section {
+			padding: 1rem;
+		}
+
+		.album-head h2 {
+			font-size: 1.3rem;
+		}
+
+		.album-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

@@ -1,117 +1,125 @@
 ---
-import { FilterTabs } from "@components/atoms/filter-tabs";
-import { PageHeader } from "@components/features/page-header";
-import { ProjectCard } from "@components/features/projects";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 
-import { siteConfig } from "../config";
-import { UNCATEGORIZED } from "../constants/constants";
-import { projectsData } from "../data/projects";
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
-
-if (!siteConfig.featurePages.projects) {
-	return Astro.redirect("/404/");
-}
-
-const categories = [
-	...new Set(projectsData.map((project) => project.category)),
-];
-
-const getCategoryText = (category: string) => {
-	switch (category) {
-		case "web":
-			return i18n(I18nKey.projectsWeb);
-		case "mobile":
-			return i18n(I18nKey.projectsMobile);
-		case "desktop":
-			return i18n(I18nKey.projectsDesktop);
-		case "other":
-			return i18n(I18nKey.projectsOther);
-		case UNCATEGORIZED:
-			return i18n(I18nKey.uncategorized);
-		default:
-			return category;
-	}
-};
-
-const getCategoryIcon = (category: string) => {
-	switch (category) {
-		case "web":
-			return "material-symbols:language";
-		case "mobile":
-			return "material-symbols:smartphone";
-		case "desktop":
-			return "material-symbols:desktop-windows";
-		case "other":
-			return "material-symbols:widgets";
-		default:
-			return "material-symbols:folder";
-	}
-};
-
-const filterTabs = [
-	{
-		value: "all",
-		label: i18n(I18nKey.friendsFilterAll),
-		icon: "material-symbols:apps",
-		count: projectsData.length,
-	},
-	...categories.map((category) => ({
-		value: category,
-		label: getCategoryText(category),
-		icon: getCategoryIcon(category),
-		count: projectsData.filter((p) => p.category === category).length,
-	})),
-];
-
-const title = i18n(I18nKey.projects);
-const subtitle = i18n(I18nKey.projectsSubtitle);
+import { doujinProjects } from "../config/projectsConfig";
 ---
 
-<MainGridLayout title={title} description={subtitle}>
-	<script>
-		import("../scripts/right-sidebar-layout.js");
-		import { loadIconify } from "../utils/icon-loader";
-
-		loadIconify().catch((error) => {
-			console.error("Failed to load Iconify:", error);
-		});
-	</script>
-
-	<script is:inline src="/js/filter-tabs-handler.js"></script>
-
-	<div
-		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
-	>
-		<div class="card-base z-10 px-6 sm:px-9 py-6 relative w-full">
-			<PageHeader title={title} subtitle={subtitle} />
-
-			<div class="mb-8">
-				<FilterTabs tabs={filterTabs} dataAttr="category" />
-			</div>
-
-			<div
-				id="projects-grid"
-				class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start"
-			>
-				{
-					projectsData.map((project) => (
-						<ProjectCard project={project} maxTechStack={4} />
-					))
-				}
-			</div>
-
-			<div id="no-results" class="hidden text-center py-16">
-				<Icon
-					name="material-symbols:search-off-rounded"
-					class="text-6xl text-black/15 dark:text-white/15 mb-4"
-				/>
-				<p class="text-black/40 dark:text-white/40 text-lg">
-					No matching projects
-				</p>
-			</div>
-		</div>
+<MainGridLayout title="企划">
+	<div class="subpage-hero">
+		<h1>企划</h1>
 	</div>
+
+	<ul class="project-archive">
+		{
+			doujinProjects.map((project, index) => (
+				<li>
+					{project.url ? (
+						<a
+							class="project-archive-row"
+							href={project.url}
+							target={project.external ? "_blank" : undefined}
+							rel={
+								project.external
+									? "noopener noreferrer"
+									: undefined
+							}
+						>
+							<span class="project-archive-num">
+								{String(index + 1).padStart(2, "0")}
+							</span>
+							<strong>{project.title}</strong>
+							{project.status && (
+								<span class="project-archive-status">
+									{project.status}
+								</span>
+							)}
+							<Icon
+								class="project-archive-arrow"
+								name="material-symbols:arrow-outward-rounded"
+							/>
+						</a>
+					) : (
+						<div class="project-archive-row">
+							<span class="project-archive-num">
+								{String(index + 1).padStart(2, "0")}
+							</span>
+							<strong>{project.title}</strong>
+							{project.status && (
+								<span class="project-archive-status">
+									{project.status}
+								</span>
+							)}
+						</div>
+					)}
+				</li>
+			))
+		}
+	</ul>
 </MainGridLayout>
+
+<style>
+	.project-archive {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.project-archive-row {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 1.35rem 1.5rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 1.1rem;
+		background: var(--card-bg);
+		color: var(--deep-text);
+		text-decoration: none;
+		transition:
+			transform 0.2s ease,
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	a.project-archive-row:hover {
+		transform: translateY(-2px);
+		border-color: color-mix(in oklab, var(--primary) 35%, transparent);
+		box-shadow: 0 18px 36px -28px
+			color-mix(in oklab, var(--primary) 55%, transparent);
+	}
+
+	.project-archive-num {
+		color: var(--primary);
+		font-family: var(--font-display, sans-serif);
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+	}
+
+	.project-archive-row strong {
+		font-size: 1.15rem;
+		font-weight: 700;
+	}
+
+	.project-archive-status {
+		margin-left: auto;
+		padding: 0.18rem 0.55rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--primary) 9%, var(--card-bg));
+		color: var(--primary);
+		font-size: 0.66rem;
+	}
+
+	.project-archive-arrow {
+		color: var(--primary);
+		font-size: 1rem;
+		transition: transform 0.2s ease;
+	}
+
+	a.project-archive-row:hover .project-archive-arrow {
+		transform: translate(2px, -2px);
+	}
+</style>
