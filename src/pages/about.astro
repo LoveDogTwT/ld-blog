@@ -39,9 +39,7 @@ const title = "OvO喵！";
 			class="game-links card-base"
 			aria-labelledby="game-links-title"
 		>
-			<h2 id="game-links-title">
-				游戏<span class="dot">.</span>
-			</h2>
+			<h2 id="game-links-title">玩的游戏诺达！</h2>
 			<div class="game-grid">
 				{
 					gameLinks.map((game) => (
@@ -53,7 +51,15 @@ const title = "OvO喵！";
 							style={`--game-accent:${game.accent}`}
 							aria-label={`${game.name}官网`}
 						>
-							<span class="game-mark">{game.mark}</span>
+							<span class="game-icon">
+								<img
+									src={game.icon}
+									alt=""
+									width="40"
+									height="40"
+									loading="lazy"
+								/>
+							</span>
 							<span class="game-name">{game.name}</span>
 							<svg
 								class="game-arrow"
@@ -93,10 +99,6 @@ const title = "OvO喵！";
 			font-size: clamp(1.5rem, 2vw, 2rem);
 			font-weight: 600;
 			letter-spacing: 0.01em;
-		}
-
-		.game-links h2 .dot {
-			color: var(--primary);
 		}
 
 		.game-grid {
@@ -147,27 +149,27 @@ const title = "OvO喵！";
 				color-mix(in oklab, var(--game-accent) 65%, transparent);
 		}
 
-		.game-mark {
+		.game-icon {
 			position: relative;
 			z-index: 1;
-			display: grid;
+			display: block;
 			flex: none;
-			place-items: center;
-			width: 38px;
-			height: 38px;
+			overflow: hidden;
+			width: 40px;
+			height: 40px;
 			border: 1px solid
-				color-mix(in oklab, var(--game-accent) 24%, transparent);
+				color-mix(in oklab, var(--game-accent) 26%, transparent);
 			border-radius: 12px;
-			background: color-mix(
-				in oklab,
-				var(--game-accent) 16%,
-				var(--card-bg)
-			);
-			color: color-mix(in oklab, var(--game-accent) 68%, var(--deep-text));
-			font-family: var(--font-display, sans-serif);
-			font-size: 0.56rem;
-			font-weight: 800;
-			letter-spacing: 0.02em;
+			background: var(--card-bg);
+			box-shadow: 0 5px 12px -7px
+				color-mix(in oklab, var(--game-accent) 60%, transparent);
+		}
+
+		.game-icon img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
 		}
 
 		.game-name {
@@ -222,11 +224,10 @@ const title = "OvO喵！";
 				padding: 0.62rem 0.65rem;
 			}
 
-			.game-mark {
-				width: 34px;
-				height: 34px;
+			.game-icon {
+				width: 36px;
+				height: 36px;
 				border-radius: 10px;
-				font-size: 0.5rem;
 			}
 
 			.game-name {

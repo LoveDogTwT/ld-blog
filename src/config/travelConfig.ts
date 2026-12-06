@@ -99,11 +99,12 @@ export const travelPlaces: TravelPlace[] = [
 		albumImages: [],
 	},
 	{
-		name: "青岛",
+		name: "山东",
 		region: "华东",
-		slug: "qingdao",
+		slug: "shandong",
 		lat: 36.07,
 		lon: 120.38,
+		cities: ["青岛"],
 		albumImages: [],
 	},
 	{

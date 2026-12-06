@@ -2,6 +2,18 @@
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 
 import { travelPlaces } from "../config/travelConfig";
+
+const albumPlaces = travelPlaces.map((place, index) => {
+	const images = place.albumImages || [];
+	return {
+		...place,
+		index,
+		images,
+		cover: images[0] || "",
+		photos: images.slice(1),
+		count: images.length,
+	};
+});
 ---
 
 <MainGridLayout title="旅行相册">
@@ -9,39 +21,84 @@ import { travelPlaces } from "../config/travelConfig";
 		<h1>旅行相册</h1>
 	</div>
 
+	<nav class="album-index" aria-label="旅行地点">
+		{
+			albumPlaces.map((place) => (
+				<a
+					class:list={["album-place", { "has-cover": Boolean(place.cover) }]}
+					href={`#${place.slug}`}
+					style={place.cover ? `--cover:url(${place.cover})` : undefined}
+				>
+					{place.cover && (
+						<img
+							src={place.cover}
+							alt=""
+							loading={place.index < 5 ? "eager" : "lazy"}
+							decoding="async"
+						/>
+					)}
+					<span class="album-place-shade" />
+					<span class="album-place-num">
+						{String(place.index + 1).padStart(2, "0")}
+					</span>
+					<span class="album-place-count">{place.count} 张</span>
+					<span class="album-place-copy">
+						<strong>{place.name}</strong>
+						<small>{place.region}</small>
+					</span>
+				</a>
+			))
+		}
+	</nav>
+
 	<div class="album-list">
 		{
-			travelPlaces.map((place) => (
+			albumPlaces.map((place) => (
 				<section class="album-section" id={place.slug}>
-					<div class="album-head">
-						<h2>{place.name}</h2>
-						<span class="album-region">{place.region}</span>
+					<header
+						class:list={[
+							"album-banner",
+							{ "has-cover": Boolean(place.cover) },
+						]}
+						style={place.cover ? `--cover:url(${place.cover})` : undefined}
+					>
+						<span class="album-banner-num">
+							{String(place.index + 1).padStart(2, "0")}
+						</span>
+						<div class="album-banner-copy">
+							<h2>{place.name}</h2>
+							<span>
+								{place.region} · {place.count} 张
+							</span>
+						</div>
+					</header>
+
+					<div class="album-body">
+						{place.cities && place.cities.length > 0 && (
+							<div class="album-cities">
+								{place.cities.map((city) => (
+									<span class="album-city">{city}</span>
+								))}
+							</div>
+						)}
+
+						{place.count === 0 ? (
+							<div class="album-empty">暂无照片</div>
+						) : place.photos.length > 0 ? (
+							<div class="album-grid">
+								{place.photos.map((src) => (
+									<figure class="album-photo">
+										<img
+											src={src}
+											alt={`${place.name}旅行照片`}
+											loading="lazy"
+											decoding="async"
+										/>
+									</figure>
+								))}
+							</div>
+						) : null}
 					</div>
-
-					{place.cities && place.cities.length > 0 && (
-						<div class="album-cities">
-							{place.cities.map((city) => (
-								<span class="album-city">{city}</span>
-							))}
-						</div>
-					)}
-
-					{place.albumImages && place.albumImages.length > 0 ? (
-						<div class="album-grid">
-							{place.albumImages.map((src) => (
-								<figure class="album-photo">
-									<img
-										src={src}
-										alt={place.name}
-										loading="lazy"
-										decoding="async"
-									/>
-								</figure>
-							))}
-						</div>
-					) : (
-						<div class="album-empty">暂无照片</div>
-					)}
 				</section>
 			))
 		}
@@ -49,14 +106,135 @@ import { travelPlaces } from "../config/travelConfig";
 </MainGridLayout>
 
 <style>
+	.album-index {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.7rem;
+		margin-bottom: 1.2rem;
+	}
+
+	.album-place {
+		position: relative;
+		display: block;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border: 1px solid var(--line-divider);
+		border-radius: 1.1rem;
+		background: linear-gradient(
+			145deg,
+			color-mix(in oklab, var(--primary) 18%, var(--card-bg)),
+			var(--card-bg)
+		);
+		box-shadow: var(--shadow-soft);
+		color: #fff;
+		text-decoration: none;
+		transition:
+			transform 0.25s ease,
+			box-shadow 0.25s ease;
+	}
+
+	.album-place.has-cover {
+		background-image:
+			linear-gradient(
+				180deg,
+				rgba(14, 38, 68, 0.04) 20%,
+				rgba(14, 38, 68, 0.74) 100%
+			),
+			var(--cover);
+		background-position: center;
+		background-size: cover;
+	}
+
+	.album-place img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s ease;
+	}
+
+	.album-place-shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(14, 38, 68, 0.02) 25%,
+			rgba(14, 38, 68, 0.74) 100%
+		);
+	}
+
+	.album-place:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 18px 32px -22px
+			color-mix(in oklab, var(--primary) 60%, transparent);
+	}
+
+	.album-place:hover img {
+		transform: scale(1.04);
+	}
+
+	.album-place-num,
+	.album-place-count,
+	.album-place-copy {
+		position: absolute;
+		z-index: 2;
+	}
+
+	.album-place-num {
+		top: 0.7rem;
+		left: 0.8rem;
+		color: rgba(255, 255, 255, 0.76);
+		font-family: var(--font-display, sans-serif);
+		font-size: 0.62rem;
+		letter-spacing: 0.12em;
+	}
+
+	.album-place-count {
+		top: 0.6rem;
+		right: 0.65rem;
+		padding: 0.16rem 0.42rem;
+		border: 1px solid rgba(255, 255, 255, 0.22);
+		border-radius: 999px;
+		background: rgba(18, 42, 74, 0.28);
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+		color: rgba(255, 255, 255, 0.9);
+		font-size: 0.58rem;
+		line-height: 1.2;
+	}
+
+	.album-place-copy {
+		right: 0.8rem;
+		bottom: 0.68rem;
+		left: 0.8rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+	}
+
+	.album-place-copy strong {
+		font-family: var(--font-display, sans-serif);
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		text-shadow: 0 2px 10px rgba(8, 25, 50, 0.28);
+	}
+
+	.album-place-copy small {
+		color: rgba(255, 255, 255, 0.72);
+		font-size: 0.58rem;
+		letter-spacing: 0.1em;
+	}
+
 	.album-list {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
+		grid-template-columns: 1fr;
+		gap: 1.1rem;
 	}
 
 	.album-section {
-		padding: 1.4rem;
+		overflow: hidden;
 		border: 1px solid var(--line-divider);
 		border-radius: var(--r-lg, 1.5rem);
 		background: var(--card-bg);
@@ -64,35 +242,76 @@ import { travelPlaces } from "../config/travelConfig";
 		scroll-margin-top: 6rem;
 	}
 
-	.album-head {
+	.album-banner {
+		position: relative;
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
+		align-items: flex-end;
+		min-height: 180px;
+		overflow: hidden;
+		padding: 1.4rem 1.6rem;
+		background: linear-gradient(
+			145deg,
+			color-mix(in oklab, var(--primary) 22%, #203a5c),
+			#152a45
+		);
+		color: #fff;
 	}
 
-	.album-head h2 {
-		margin: 0;
-		color: var(--deep-text);
+	.album-banner.has-cover {
+		background-image:
+			linear-gradient(
+				180deg,
+				rgba(10, 30, 55, 0.04) 10%,
+				rgba(10, 30, 55, 0.72) 100%
+			),
+			var(--cover);
+		background-position: center;
+		background-size: cover;
+	}
+
+	.album-banner-num {
+		position: absolute;
+		top: 0.9rem;
+		left: 1.2rem;
+		color: rgba(255, 255, 255, 0.48);
 		font-family: var(--font-display, sans-serif);
-		font-size: 1.5rem;
+		font-size: 1.35rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+	}
+
+	.album-banner-copy {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: baseline;
+		gap: 0.8rem;
+	}
+
+	.album-banner-copy h2 {
+		margin: 0;
+		color: #fff;
+		font-family: var(--font-display, sans-serif);
+		font-size: clamp(1.7rem, 2.6vw, 2.3rem);
 		font-weight: 600;
 		letter-spacing: 0.01em;
+		text-shadow: 0 3px 16px rgba(8, 25, 50, 0.32);
 	}
 
-	.album-region {
-		padding: 0.16rem 0.5rem;
-		border-radius: 999px;
-		background: color-mix(in oklab, var(--primary) 8%, var(--card-bg));
-		color: var(--primary);
-		font-size: 0.62rem;
+	.album-banner-copy span {
+		color: rgba(255, 255, 255, 0.74);
+		font-size: 0.64rem;
+		letter-spacing: 0.08em;
+	}
+
+	.album-body {
+		padding: 1.2rem 1.4rem 1.4rem;
 	}
 
 	.album-cities {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
-		margin-top: 0.75rem;
 	}
 
 	.album-city {
@@ -105,15 +324,15 @@ import { travelPlaces } from "../config/travelConfig";
 
 	.album-grid {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.5rem;
-		margin-top: 1rem;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.55rem;
+		margin-top: 0.9rem;
 	}
 
 	.album-photo {
 		overflow: hidden;
 		margin: 0;
-		border-radius: 0.75rem;
+		border-radius: 0.8rem;
 		background: var(--btn-regular-bg);
 	}
 
@@ -122,6 +341,11 @@ import { travelPlaces } from "../config/travelConfig";
 		width: 100%;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
+		transition: transform 0.35s ease;
+	}
+
+	.album-photo:hover img {
+		transform: scale(1.03);
 	}
 
 	.album-empty {
@@ -135,23 +359,47 @@ import { travelPlaces } from "../config/travelConfig";
 		font-size: 0.78rem;
 	}
 
-	@media (max-width: 900px) {
-		.album-list {
-			grid-template-columns: 1fr;
+	@media (max-width: 1100px) {
+		.album-index {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 
-	@media (max-width: 640px) {
-		.album-section {
+	@media (max-width: 760px) {
+		.album-index {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.5rem;
+		}
+
+		.album-banner {
+			min-height: 145px;
 			padding: 1rem;
 		}
 
-		.album-head h2 {
-			font-size: 1.3rem;
+		.album-banner-copy {
+			flex-direction: column;
+			gap: 0.16rem;
+		}
+
+		.album-banner-copy h2 {
+			font-size: 1.45rem;
+		}
+
+		.album-body {
+			padding: 0.95rem 1rem 1rem;
 		}
 
 		.album-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.45rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.album-place,
+		.album-place img,
+		.album-photo img {
+			transition: none;
 		}
 	}
 </style>

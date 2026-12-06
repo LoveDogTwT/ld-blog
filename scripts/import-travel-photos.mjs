@@ -27,7 +27,7 @@ const FOLDERS = {
 	浙江: "zhejiang",
 	上海: "shanghai",
 	江苏: "jiangsu",
-	山东: "qingdao",
+	山东: "shandong",
 	北京: "beijing",
 	日本: "japan",
 };

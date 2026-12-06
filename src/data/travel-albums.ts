@@ -111,12 +111,12 @@ export const travelAlbumImages: Record<string, string[]> = {
 		"/images/travel/jiangsu/10.webp",
 		"/images/travel/jiangsu/11.webp",
 	],
-	"qingdao": [
-		"/images/travel/qingdao/01.webp",
-		"/images/travel/qingdao/02.webp",
-		"/images/travel/qingdao/03.webp",
-		"/images/travel/qingdao/04.webp",
-		"/images/travel/qingdao/05.webp",
+	"shandong": [
+		"/images/travel/shandong/01.webp",
+		"/images/travel/shandong/02.webp",
+		"/images/travel/shandong/03.webp",
+		"/images/travel/shandong/04.webp",
+		"/images/travel/shandong/05.webp",
 	],
 	"beijing": [
 		"/images/travel/beijing/01.webp",
