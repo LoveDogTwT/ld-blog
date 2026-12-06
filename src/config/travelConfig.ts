@@ -93,7 +93,7 @@ export const travelPlaces: TravelPlace[] = [
 		slug: "jiangsu",
 		lat: 32.1,
 		lon: 118.8,
-		cities: ["苏州"],
+		cities: ["苏州", "南京"],
 		albumImages: [],
 	},
 	{
