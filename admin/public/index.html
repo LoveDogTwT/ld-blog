@@ -54,6 +54,9 @@
 				<div class="post-list" id="postList"></div>
 
 				<div class="sidebar-foot">
+					<button class="foot-btn" id="openTravelBtn" type="button">
+						<span>✿</span> 旅行微调
+					</button>
 					<button class="foot-btn" id="openPublishBtn" type="button">
 						<span>↗</span> 发布
 					</button>
@@ -83,6 +86,9 @@
 							<span id="saveStateText">已保存</span>
 						</div>
 						<div class="editor-actions">
+							<button class="ghost-btn" id="reloadPostBtn" type="button">
+								重新读取
+							</button>
 							<a
 								class="ghost-btn"
 								id="previewLink"
@@ -350,10 +356,10 @@
 						</div>
 					</header>
 					<div class="editor-scroll publish-scroll">
-						<div class="publish-hero">
-							<h1>发布到生产站</h1>
-							<p>只提交文章与文章图片；设计、配置和其他未提交改动不会带上。</p>
-						</div>
+							<div class="publish-hero">
+								<h1>发布到生产站</h1>
+								<p>只提交文章、文章图片和旅行微调；其他设计与其他配置不会带上。</p>
+							</div>
 
 						<div class="publish-grid">
 							<div class="panel publish-card">
@@ -411,9 +417,39 @@
 							</div>
 							<pre id="publishLog" class="terminal">等待操作…</pre>
 						</div>
-					</div>
-				</section>
-			</main>
+						</div>
+					</section>
+
+					<section class="travel-editor" id="travelView" hidden>
+						<header class="editor-top">
+							<button class="ghost-btn" id="travelBackBtn" type="button">
+								← 文章
+							</button>
+							<div class="save-state" id="travelState">
+								<span class="state-dot"></span>
+								<span id="travelStateText">已同步</span>
+							</div>
+							<div class="editor-actions">
+								<button class="ghost-btn" id="travelReloadBtn" type="button">
+									重新读取
+								</button>
+								<button class="primary-btn" id="saveTravelBtn" type="button">
+									保存微调
+								</button>
+							</div>
+						</header>
+						<div class="editor-scroll travel-edit-scroll">
+							<div class="publish-hero">
+								<h1>旅行地图微调</h1>
+								<p>修改每个地点的城市列表，保存后可在发布页一并提交。</p>
+							</div>
+							<p class="travel-edit-hint">
+								多个城市用逗号或顿号分隔；留空会隐藏城市列表。
+							</p>
+							<div class="travel-edit-list" id="travelEditList"></div>
+						</div>
+					</section>
+				</main>
 		</div>
 
 		<div class="modal-backdrop" id="modalBackdrop" hidden>

@@ -24,6 +24,7 @@ const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const POSTS_DIR = path.join(ROOT, "src", "content", "posts");
+const TRAVEL_FILE = path.join(ROOT, "src", "config", "travelConfig.ts");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const IMAGES_DIR = path.join(PUBLIC_DIR, "images", "posts");
 const ADMIN_PUBLIC = path.join(__dirname, "public");
@@ -634,6 +635,201 @@ async function writePost(file, frontmatter, body) {
 	return rel;
 }
 
+/* ───────────────────────── 旅行地点微调 ───────────────────────── */
+
+function readTravelStringField(lines, key) {
+	const line = lines.find((item) => item.startsWith(`\t\t${key}:`));
+	if (!line) return "";
+	const raw = line.slice(line.indexOf(":") + 1).trim().replace(/,$/, "");
+	if (raw.startsWith('"')) {
+		try {
+			return JSON.parse(raw);
+		} catch {
+			return "";
+		}
+	}
+	if (raw.startsWith("'") && raw.endsWith("'")) {
+		return raw.slice(1, -1).replace(/\\'/g, "'");
+	}
+	return raw;
+}
+
+function readTravelCities(lines) {
+	const index = lines.findIndex((line) =>
+		/^\t\tcities:\s*\[/.test(line),
+	);
+	if (index < 0) return { index: -1, cities: [] };
+	const line = lines[index];
+	const start = line.indexOf("[");
+	const end = line.lastIndexOf("]");
+	if (start < 0 || end < start) {
+		throw new HttpError(500, "旅行配置里的 cities 格式无法解析");
+	}
+	let cities;
+	try {
+		cities = JSON.parse(line.slice(start, end + 1));
+	} catch {
+		throw new HttpError(500, "旅行配置里的 cities 格式无法解析");
+	}
+	if (!Array.isArray(cities) || cities.some((city) => typeof city !== "string")) {
+		throw new HttpError(500, "旅行配置里的 cities 必须是字符串数组");
+	}
+	return { index, cities };
+}
+
+function getTravelBlocks(source) {
+	const lines = source.replace(/\r\n/g, "\n").split("\n");
+	const start = lines.findIndex((line) =>
+		line.startsWith("export const travelPlaces"),
+	);
+	if (start < 0) {
+		throw new HttpError(500, "找不到 travelPlaces 配置");
+	}
+	let end = -1;
+	for (let i = start + 1; i < lines.length; i += 1) {
+		if (/^\];\s*$/.test(lines[i])) {
+			end = i;
+			break;
+		}
+	}
+	if (end < 0) {
+		throw new HttpError(500, "travelPlaces 数组没有正常结束");
+	}
+
+	const blocks = [];
+	let current = null;
+	for (let i = start + 1; i < end; i += 1) {
+		const line = lines[i];
+		if (/^\t\{\s*$/.test(line)) {
+			current = { start: i, end: -1, lines: [] };
+			continue;
+		}
+		if (current && /^\t\},?\s*$/.test(line)) {
+			current.end = i;
+			current.lines = lines.slice(current.start + 1, i);
+			blocks.push(current);
+			current = null;
+		}
+	}
+	if (!blocks.length) {
+		throw new HttpError(500, "travelPlaces 配置里没有地点");
+	}
+	return { lines, blocks };
+}
+
+async function readTravelPlaces() {
+	const source = await fsp.readFile(TRAVEL_FILE, "utf8");
+	const { blocks } = getTravelBlocks(source);
+	return blocks
+		.map((block) => ({
+			name: readTravelStringField(block.lines, "name"),
+			region: readTravelStringField(block.lines, "region"),
+			slug: readTravelStringField(block.lines, "slug"),
+			cities: readTravelCities(block.lines).cities,
+		}))
+		.filter((place) => place.name && place.slug);
+}
+
+function formatTravelCities(cities) {
+	return `[${cities.map((city) => JSON.stringify(city)).join(", ")}]`;
+}
+
+async function updateTravelCities(input) {
+	if (!Array.isArray(input)) {
+		throw new HttpError(400, "places 必须是数组");
+	}
+	const places = await readTravelPlaces();
+	const validSlugs = new Set(places.map((place) => place.slug));
+	const updates = new Map();
+	for (const item of input) {
+		if (!item || typeof item !== "object") {
+			throw new HttpError(400, "地点格式不正确");
+		}
+		const slug = String(item.slug || "").trim();
+		if (!validSlugs.has(slug)) {
+			throw new HttpError(400, `未知地点：${slug || "(空)"}`);
+		}
+		if (updates.has(slug)) {
+			throw new HttpError(400, `地点重复：${slug}`);
+		}
+		if (!Array.isArray(item.cities)) {
+			throw new HttpError(400, `${slug} 的 cities 必须是数组`);
+		}
+		const cities = [];
+		for (const raw of item.cities) {
+			const city = String(raw ?? "").trim();
+			if (!city) continue;
+			if (city.length > 40 || /[\0\r\n]/.test(city)) {
+				throw new HttpError(400, `${slug} 包含无效城市名`);
+			}
+			if (!cities.includes(city)) cities.push(city);
+		}
+		if (cities.length > 20) {
+			throw new HttpError(400, `${slug} 的城市数量不能超过 20 个`);
+		}
+		updates.set(slug, cities);
+	}
+	if (!updates.size) return places;
+
+	const source = await fsp.readFile(TRAVEL_FILE, "utf8");
+	const normalized = source.replace(/\r\n/g, "\n");
+	const { lines, blocks } = getTravelBlocks(normalized);
+	const edits = [];
+	for (const block of blocks) {
+		const slug = readTravelStringField(block.lines, "slug");
+		if (!updates.has(slug)) continue;
+		const cities = updates.get(slug);
+		const cityField = readTravelCities(block.lines);
+		const lineIndex =
+			cityField.index >= 0
+				? block.start + 1 + cityField.index
+				: -1;
+		if (cities.length === 0) {
+			if (lineIndex >= 0) {
+				edits.push({ start: lineIndex, deleteCount: 1, insert: [] });
+			}
+			continue;
+		}
+		const line = `\t\tcities: ${formatTravelCities(cities)},`;
+		if (lineIndex >= 0) {
+			edits.push({ start: lineIndex, deleteCount: 1, insert: [line] });
+		} else {
+			let insertAt = block.lines.findIndex((item) =>
+				item.startsWith("\t\talbumImages:"),
+			);
+			if (insertAt < 0) insertAt = block.lines.length;
+			edits.push({
+				start: block.start + 1 + insertAt,
+				deleteCount: 0,
+				insert: [line],
+			});
+		}
+	}
+	if (!edits.length) return places;
+	edits.sort((a, b) => b.start - a.start);
+	for (const edit of edits) {
+		lines.splice(edit.start, edit.deleteCount, ...edit.insert);
+	}
+	let output = lines.join("\n");
+	if (!output.endsWith("\n")) output += "\n";
+	const temp = path.join(
+		path.dirname(TRAVEL_FILE),
+		`.travelConfig.${process.pid}.${Date.now()}.tmp`,
+	);
+	await fsp.writeFile(temp, output, "utf8");
+	await fsp.rename(temp, TRAVEL_FILE);
+
+	const updated = await readTravelPlaces();
+	for (const [slug, cities] of updates) {
+		const place = updated.find((item) => item.slug === slug);
+		if (!place || place.cities.join("\0") !== cities.join("\0")) {
+			throw new HttpError(500, `旅行配置写入后校验失败：${slug}`);
+		}
+	}
+	return updated;
+}
+
+
 /* ───────────────────────── 图片上传 ───────────────────────── */
 
 function slugifyFilename(value) {
@@ -738,19 +934,23 @@ function parseStatusZ(raw) {
 	return entries;
 }
 
+function isPublishablePath(file) {
+	return (
+		file.startsWith("src/content/posts/") ||
+		file.startsWith("public/images/posts/") ||
+		file === "src/config/travelConfig.ts"
+	);
+}
+
 async function getGitStatus() {
 	const branch = (await runGit(["branch", "--show-current"])).stdout;
 	const raw = (await runGit(["status", "--porcelain=v1", "-z"])).stdout;
 	const changes = parseStatusZ(raw);
-	const contentChanges = changes.filter(
-		(item) =>
-			item.path.startsWith("src/content/posts/") ||
-			item.path.startsWith("public/images/posts/"),
+	const contentChanges = changes.filter((item) =>
+		isPublishablePath(item.path),
 	);
 	const otherChanges = changes.filter(
-		(item) =>
-			!item.path.startsWith("src/content/posts/") &&
-			!item.path.startsWith("public/images/posts/"),
+		(item) => !isPublishablePath(item.path),
 	);
 	const lastCommit = (
 		await runGit(["log", "-1", "--pretty=format:%h%x09%s"])
@@ -845,7 +1045,7 @@ async function publish({ message, confirm }) {
 		throw new HttpError(409, "当前不在 main 分支，已拒绝发布");
 	}
 	if (status.contentChanges.length === 0) {
-		throw new HttpError(409, "没有文章或文章图片改动");
+		throw new HttpError(409, "没有文章、文章图片或旅行微调改动");
 	}
 
 	const build = await runBuild();
@@ -1010,6 +1210,22 @@ async function handleApi(req, res, url) {
 		const body = await readJson(req, MAX_UPLOAD_BODY);
 		const uploaded = await saveUpload(body);
 		sendJson(res, 200, { ok: true, ...uploaded });
+		return;
+	}
+
+	if (pathname === "/api/travel" && method === "GET") {
+		sendJson(res, 200, {
+			ok: true,
+			places: await readTravelPlaces(),
+		});
+		return;
+	}
+
+	if (pathname === "/api/travel" && method === "PUT") {
+		assertSyncDisabled();
+		const body = await readJson(req);
+		const places = await updateTravelCities(body.places);
+		sendJson(res, 200, { ok: true, places });
 		return;
 	}
 

@@ -22,6 +22,8 @@
 		search: "",
 		busy: false,
 		publishStatus: null,
+		travel: [],
+		travelDirty: false,
 		toastTimer: null,
 		previewTimer: null,
 	};
@@ -36,12 +38,15 @@
 			"filterTabs",
 			"postList",
 			"postCount",
+			"openTravelBtn",
 			"openPublishBtn",
 			"blogLink",
 			"emptyState",
 			"editorView",
 			"publishView",
+			"travelView",
 			"backBtn",
+			"reloadPostBtn",
 			"saveState",
 			"saveStateText",
 			"previewLink",
@@ -100,6 +105,12 @@
 			"publishBtn",
 			"publishLog",
 			"terminalStatus",
+			"travelBackBtn",
+			"travelState",
+			"travelStateText",
+			"travelReloadBtn",
+			"saveTravelBtn",
+			"travelEditList",
 			"modalBackdrop",
 			"modalTitle",
 			"modalMessage",
@@ -169,6 +180,7 @@
 		els.emptyState.hidden = view !== "empty";
 		els.editorView.hidden = view !== "editor";
 		els.publishView.hidden = view !== "publish";
+		els.travelView.hidden = view !== "travel";
 		if (view === "editor") {
 			els.editorView.scrollTop = 0;
 			setTimeout(() => els.titleInput.focus(), 30);
@@ -179,6 +191,29 @@
 		state.dirty = dirty;
 		els.saveState.classList.toggle("is-dirty", dirty);
 		els.saveStateText.textContent = dirty ? "未保存" : "已保存";
+	}
+
+	async function reloadCurrentPost() {
+		if (!state.current) return;
+		if (state.dirty) {
+			const ok = await confirmAction(
+				"重新读取文章",
+				"磁盘上的内容会覆盖当前未保存的修改，确定继续吗？",
+				"重新读取",
+			);
+			if (!ok) return;
+		}
+		try {
+			const data = await api(
+				`/api/post?file=${encodeURIComponent(state.current.file)}`,
+			);
+			state.current = data.post;
+			populateEditor(state.current);
+			setDirty(false);
+			toast("已从磁盘重新读取");
+		} catch (error) {
+			toast(error.message, true);
+		}
 	}
 
 	function postStatus(post) {
@@ -405,7 +440,9 @@
 	function setBusy(busy) {
 		state.busy = busy;
 		els.saveBtn.disabled = busy;
+		els.reloadPostBtn.disabled = busy;
 		els.trashBtn.disabled = busy;
+		els.saveTravelBtn.disabled = busy;
 		els.buildOnlyBtn.disabled =
 			busy || Boolean(state.publishStatus?.syncEnabled);
 		els.publishBtn.disabled =
@@ -423,6 +460,7 @@
 
 	async function selectPost(file, { skipGuard = false } = {}) {
 		if (!skipGuard && !(await guardDirty())) return;
+		if (!skipGuard && !(await guardTravelDirty())) return;
 		try {
 			const data = await api(`/api/post?file=${encodeURIComponent(file)}`);
 			state.current = data.post;
@@ -706,8 +744,108 @@
 		);
 	}
 
+	function setTravelDirty(dirty) {
+		state.travelDirty = dirty;
+		els.travelState.classList.toggle("is-dirty", dirty);
+		els.travelStateText.textContent = dirty ? "未保存" : "已同步";
+	}
+
+	async function guardTravelDirty() {
+		if (!state.travelDirty) return true;
+		const ok = await confirmAction(
+			"旅行微调尚未保存",
+			"继续操作会丢失这次位置城市修改，确定继续吗？",
+			"仍然离开",
+		);
+		if (ok) setTravelDirty(false);
+		return ok;
+	}
+
+	function renderTravel() {
+		els.travelEditList.innerHTML = "";
+		if (!state.travel.length) {
+			const empty = document.createElement("div");
+			empty.className = "travel-edit-row";
+			empty.textContent = "没有可编辑的旅行地点。";
+			els.travelEditList.appendChild(empty);
+			return;
+		}
+		for (const place of state.travel) {
+			const row = document.createElement("div");
+			row.className = "travel-edit-row";
+			const label = document.createElement("label");
+			label.className = "travel-edit-place";
+			label.htmlFor = `travel-city-${place.slug}`;
+			const name = document.createElement("strong");
+			name.textContent = place.name || place.slug;
+			const region = document.createElement("small");
+			region.textContent = place.region || "";
+			label.append(name, region);
+			const input = document.createElement("input");
+			input.className = "travel-edit-input";
+			input.id = `travel-city-${place.slug}`;
+			input.type = "text";
+			input.value = (place.cities || []).join("、");
+			input.dataset.travelSlug = place.slug;
+			input.placeholder = "城市名，用逗号分隔";
+			row.append(label, input);
+			els.travelEditList.appendChild(row);
+		}
+	}
+
+	async function loadTravel() {
+		try {
+			const data = await api("/api/travel");
+			state.travel = data.places || [];
+			renderTravel();
+			setTravelDirty(false);
+		} catch (error) {
+			toast(error.message, true);
+		}
+	}
+
+	async function saveTravel() {
+		if (state.busy) return;
+		const places = $$("#travelEditList input[data-travel-slug]").map(
+			(input) => ({
+				slug: input.dataset.travelSlug,
+				cities: input.value
+					.split(/[,，、\n]+/)
+					.map((city) => city.trim())
+					.filter(Boolean),
+			}),
+		);
+		if (!places.length) return;
+		setBusy(true);
+		try {
+			const data = await api("/api/travel", {
+				method: "PUT",
+				body: JSON.stringify({ places }),
+			});
+			state.travel = data.places || [];
+			renderTravel();
+			setTravelDirty(false);
+			toast("旅行微调已保存");
+			if (!els.publishView.hidden) await loadPublishStatus();
+		} catch (error) {
+			toast(error.message, true);
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	function showTravel() {
+		return (async () => {
+			if (!(await guardDirty())) return;
+			if (!(await guardTravelDirty())) return;
+			setView("travel");
+			await loadTravel();
+		})();
+	}
+
 	async function startNewPost() {
 		if (!(await guardDirty())) return;
+		if (!(await guardTravelDirty())) return;
 		const defaultSlug = `post-${today().replace(/-/g, "")}`;
 		showModal({
 			title: "新建文章",
@@ -785,6 +923,7 @@
 	function showPublish() {
 		return (async () => {
 			if (!(await guardDirty())) return;
+			if (!(await guardTravelDirty())) return;
 			setDirty(false);
 			setView("publish");
 			els.publishView.scrollTop = 0;
@@ -826,7 +965,7 @@
 		renderChangeList(
 			els.contentChanges,
 			status.contentChanges,
-			"没有文章或文章图片改动",
+			"没有文章、文章图片或旅行微调改动",
 		);
 		renderChangeList(
 			els.otherChanges,
@@ -862,7 +1001,7 @@
 			els.commitMessage.value =
 				currentPostChanged && title
 					? `更新文章：${title}`
-					: "更新博客文章";
+					: "更新博客内容";
 		}
 		setBusy(state.busy);
 	}
@@ -913,7 +1052,7 @@
 			return;
 		}
 		if (!state.publishStatus.canPublish) {
-			toast("当前没有可发布的文章/图片改动，或不在 main 分支", true);
+			toast("当前没有可发布的文章/图片/旅行微调改动，或不在 main 分支", true);
 			return;
 		}
 		const message = els.commitMessage.value.trim();
@@ -924,7 +1063,7 @@
 		const count = state.publishStatus.contentChanges.length;
 		const confirmed = await confirmAction(
 			"构建并推送到 main",
-			`将先执行 pnpm build，成功后提交并 push 到 origin/main。\n\n本次会提交 ${count} 个文章/图片文件：\n${state.publishStatus.contentChanges
+			`将先执行 pnpm build，成功后提交并 push 到 origin/main。\n\n本次会提交 ${count} 个文章/图片/旅行微调文件：\n${state.publishStatus.contentChanges
 				.slice(0, 8)
 				.map((item) => `${item.status} ${item.path}`)
 				.join("\n")}${count > 8 ? "\n…" : ""}\n\n提交信息：${message}`,
@@ -1004,8 +1143,26 @@
 			renderList();
 		});
 		els.saveBtn.addEventListener("click", savePost);
+		els.reloadPostBtn.addEventListener("click", reloadCurrentPost);
 		els.trashBtn.addEventListener("click", trashCurrent);
+		els.openTravelBtn.addEventListener("click", showTravel);
 		els.openPublishBtn.addEventListener("click", showPublish);
+		els.travelBackBtn.addEventListener("click", async () => {
+			if (!(await guardTravelDirty())) return;
+			setView(state.current ? "editor" : "empty");
+		});
+		els.travelReloadBtn.addEventListener("click", async () => {
+			if (!(await guardTravelDirty())) return;
+			await loadTravel();
+			toast("已重新读取旅行配置");
+		});
+		els.saveTravelBtn.addEventListener("click", saveTravel);
+		els.travelEditList.addEventListener("input", (event) => {
+			const input = event.target.closest("input[data-travel-slug]");
+			if (!input) return;
+			setTravelDirty(true);
+			input.closest(".travel-edit-row")?.classList.add("is-dirty");
+		});
 		els.publishBackBtn.addEventListener("click", () => {
 			setView(state.current ? "editor" : "empty");
 		});
@@ -1116,7 +1273,7 @@
 		});
 
 		window.addEventListener("beforeunload", (event) => {
-			if (!state.dirty) return;
+			if (!state.dirty && !state.travelDirty) return;
 			event.preventDefault();
 			event.returnValue = "";
 		});

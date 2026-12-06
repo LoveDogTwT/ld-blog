@@ -507,6 +507,14 @@ img {
 	min-height: 0;
 }
 
+.travel-editor {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
 .editor-top {
 	display: flex;
 	align-items: center;
@@ -1034,6 +1042,87 @@ img {
 	padding-bottom: 60px;
 }
 
+.travel-edit-scroll {
+	padding-bottom: 60px;
+}
+
+.travel-edit-hint {
+	max-width: 1180px;
+	margin: 0 auto 14px;
+	color: var(--muted);
+	font-size: 0.68rem;
+	line-height: 1.5;
+}
+
+.travel-edit-list {
+	display: grid;
+	gap: 10px;
+	max-width: 1180px;
+	margin: 0 auto;
+}
+
+.travel-edit-row {
+	display: grid;
+	grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+	align-items: center;
+	gap: 18px;
+	padding: 14px 18px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.82);
+	box-shadow: var(--shadow-soft);
+	transition:
+		border-color 0.18s ease,
+		box-shadow 0.18s ease;
+}
+
+.travel-edit-row.is-dirty {
+	border-color: color-mix(in oklab, var(--primary) 35%, var(--line));
+	box-shadow: 0 0 0 3px
+		color-mix(in oklab, var(--primary) 7%, transparent);
+}
+
+.travel-edit-place {
+	display: flex;
+	align-items: baseline;
+	gap: 9px;
+	min-width: 0;
+}
+
+.travel-edit-place strong {
+	color: var(--ink);
+	font-size: 0.86rem;
+	font-weight: 650;
+}
+
+.travel-edit-place small {
+	color: var(--muted);
+	font-size: 0.6rem;
+	letter-spacing: 0.08em;
+	white-space: nowrap;
+}
+
+.travel-edit-input {
+	width: 100%;
+	padding: 9px 11px;
+	border: 1px solid var(--line);
+	border-radius: 0.7rem;
+	outline: 0;
+	background: var(--surface);
+	color: var(--ink);
+	font-size: 0.76rem;
+	line-height: 1.45;
+	transition:
+		border-color 0.18s ease,
+		box-shadow 0.18s ease;
+}
+
+.travel-edit-input:focus {
+	border-color: color-mix(in oklab, var(--primary) 45%, var(--line));
+	box-shadow: 0 0 0 3px
+		color-mix(in oklab, var(--primary) 9%, transparent);
+}
+
 .publish-hero {
 	max-width: 1180px;
 	margin: 0 auto 18px;
@@ -1399,6 +1488,7 @@ img {
 
 	.sidebar-foot {
 		flex-direction: row;
+		flex-wrap: wrap;
 		justify-content: space-between;
 	}
 
@@ -1407,7 +1497,8 @@ img {
 	}
 
 	.editor,
-	.publish {
+	.publish,
+	.travel-editor {
 		min-height: 70vh;
 	}
 
@@ -1437,6 +1528,16 @@ img {
 
 	.workspace {
 		grid-template-columns: 1fr;
+	}
+
+	.travel-edit-row {
+		grid-template-columns: 1fr;
+		gap: 7px;
+		padding: 13px 14px;
+	}
+
+	.travel-edit-place {
+		justify-content: space-between;
 	}
 
 	.mobile-tabs {
