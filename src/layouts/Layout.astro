@@ -15,9 +15,11 @@ const BANNER_HEIGHT_EXTEND = 30;
 const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 
 import { PAGE_WIDTH } from "../constants/constants";
+import PageIntro from "@components/organisms/PageIntro.astro";
 import "../styles/variables.styl";
 import "../styles/main.css";
 import "../styles/custom-theme.css";
+import "../styles/page-intro.css";
 import "../styles/banner.css";
 import "../styles/transition.css";
 import "../styles/widget-responsive.css";
@@ -58,6 +60,7 @@ let {
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
 const configHue = siteConfig.themeColor.hue;
 const customFontsEnabled = resolveFontMode(siteConfig) === "custom";
+const showPageIntro = Astro.url.pathname === "/";
 
 // 获取导航栏透明模式配置
 const navbarTransparentMode =
@@ -190,6 +193,16 @@ const bannerOffset =
 			})();
 		</script>
 
+		<script is:inline>
+			(function() {
+				try {
+					if (sessionStorage.getItem("aigo-intro-seen") === "1") {
+						document.documentElement.classList.add("intro-seen");
+					}
+				} catch(e) {}
+			})();
+		</script>
+
 		<!-- 第三方分析脚本 -->
 		<AnalyticsScripts
 			thirdPartyAnalytics={siteConfig.thirdPartyAnalytics}
@@ -230,6 +243,7 @@ const bannerOffset =
 
 		data-overlayscrollbars-initialize
 	>
+		{showPageIntro && <PageIntro title={siteConfig.title} />}
 		<noscript
 			><iframe
 				src="https://www.googletagmanager.com/ns.html?id=GTM-KRX3XGVH"
@@ -332,14 +346,26 @@ const bannerOffset =
 <script>
 	// Swup 页面过渡管理器 - 统一入口
 	// 所有功能已重构为模块化架构，详见 src/scripts/ 目录
+	import { setupNavActive } from "../scripts/nav-active";
+	import { setupCoffeeEasterEgg } from "../scripts/coffee-egg";
+	import { setupPageIntro } from "../scripts/page-intro";
 	import { setupReveal } from "../scripts/reveal";
 	import { initSwupManager } from "../scripts/swup-manager";
 
 	// 初始化 Swup 管理器
 	initSwupManager();
 
+	// 首页首次进入动画
+	setupPageIntro();
+
 	// 首页区块滚动入场动画（挂在 Swup page:view 上）
 	setupReveal();
+
+	// 导航栏当前页高亮（挂在 Swup page:view 上）
+	setupNavActive();
+
+	// 首页咖啡彩蛋
+	setupCoffeeEasterEgg();
 </script>
 
 <!-- 基于 Mizuki 原有交互，为超过阈值的代码块自动启用折叠 -->

@@ -17,6 +17,8 @@ export interface TravelPlace {
 	lat: number;
 	/** 经度 */
 	lon: number;
+	/** 仅用于地图展示的偏移（单位与地图 viewBox 一致），避免相邻地点挤在一起 */
+	mapOffset?: { dx: number; dy: number };
 	cities?: string[];
 	albumImages?: string[];
 }
@@ -48,6 +50,15 @@ export const travelPlaces: TravelPlace[] = [
 		lat: 23.1,
 		lon: 113.3,
 		cities: ["广州", "深圳", "佛山", "东莞"],
+		albumImages: [],
+	},
+	{
+		name: "香港",
+		region: "华南",
+		slug: "hongkong",
+		lat: 22.32,
+		lon: 114.17,
+		mapOffset: { dx: 30, dy: 14 },
 		albumImages: [],
 	},
 	{

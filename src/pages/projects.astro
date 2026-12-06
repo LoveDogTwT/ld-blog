@@ -2,7 +2,19 @@
 import { Icon } from "astro-icon/components";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 
-import { doujinProjects } from "../config/projectsConfig";
+import {
+	doujinProjects,
+	type DoujinProjectStatus,
+} from "../config/projectsConfig";
+
+const organized = doujinProjects.filter((project) => project.role === "主办");
+const staff = doujinProjects.filter((project) => project.role === "Staff");
+const contribution = doujinProjects.find(
+	(project) => project.role === "参与",
+);
+
+const statusTone = (status?: DoujinProjectStatus) =>
+	status === "制作中" || status === "招募中" ? "is-active" : "is-past";
 ---
 
 <MainGridLayout title="企划">
@@ -10,116 +22,706 @@ import { doujinProjects } from "../config/projectsConfig";
 		<h1>企划</h1>
 	</div>
 
-	<ul class="project-archive">
-		{
-			doujinProjects.map((project, index) => (
-				<li>
-					{project.url ? (
-						<a
-							class="project-archive-row"
-							href={project.url}
-							target={project.external ? "_blank" : undefined}
-							rel={
-								project.external
-									? "noopener noreferrer"
-									: undefined
-							}
-						>
-							<span class="project-archive-num">
-								{String(index + 1).padStart(2, "0")}
-							</span>
-							<strong>{project.title}</strong>
-							{project.status && (
-								<span class="project-archive-status">
-									{project.status}
-								</span>
+	<section class="project-group" aria-labelledby="organized-heading">
+		<div class="project-group-head">
+			<h2 id="organized-heading">主办企划</h2>
+			<span class="project-group-count">
+				{String(organized.length).padStart(2, "0")}
+			</span>
+		</div>
+
+		<div class="project-feature-grid">
+			{
+				organized.map((project) => (
+					<a
+						class="project-feature"
+						href={project.url}
+						target={project.external ? "_blank" : undefined}
+						rel={
+							project.external
+								? "noopener noreferrer"
+								: undefined
+						}
+					>
+						<div class="project-feature-cover">
+							{project.cover && (
+								<img
+									src={project.cover}
+									alt={`${project.title}封面`}
+									loading="lazy"
+								/>
 							)}
-							<Icon
-								class="project-archive-arrow"
-								name="material-symbols:arrow-outward-rounded"
-							/>
-						</a>
-					) : (
-						<div class="project-archive-row">
-							<span class="project-archive-num">
-								{String(index + 1).padStart(2, "0")}
-							</span>
-							<strong>{project.title}</strong>
 							{project.status && (
-								<span class="project-archive-status">
+								<span
+									class={`project-status ${statusTone(project.status)}`}
+								>
 									{project.status}
 								</span>
 							)}
 						</div>
-					)}
-				</li>
-			))
+						<div class="project-feature-body">
+							<span class="project-role is-organizer">
+								{project.role}
+							</span>
+							<div class="project-feature-title">
+								<strong>{project.title}</strong>
+								{project.subtitle && (
+									<small>{project.subtitle}</small>
+								)}
+							</div>
+							<span class="project-feature-go">
+								查看企划
+								<Icon name="material-symbols:arrow-outward-rounded" />
+							</span>
+						</div>
+					</a>
+				))
+			}
+		</div>
+		</section>
+
+		{
+			staff.length > 0 && (
+				<section class="project-group" aria-labelledby="staff-heading">
+					<div class="project-group-head">
+						<h2 id="staff-heading">Staff</h2>
+						<span class="project-group-count">
+							{String(staff.length).padStart(2, "0")}
+						</span>
+					</div>
+
+					<div class="project-staff-list">
+						{staff.map((project) => (
+							<a
+								class="project-staff"
+								href={project.url}
+								target={project.external ? "_blank" : undefined}
+								rel={
+									project.external
+										? "noopener noreferrer"
+										: undefined
+								}
+							>
+								<div class="project-staff-cover">
+									{project.cover && (
+										<img
+											src={project.cover}
+											alt={`${project.title}封面`}
+											loading="lazy"
+										/>
+									)}
+									{project.status && (
+										<span
+											class={`project-status ${statusTone(project.status)}`}
+										>
+											{project.status}
+										</span>
+									)}
+								</div>
+								<div class="project-staff-body">
+									<span class="project-role is-staff">
+										{project.role}
+									</span>
+									<div class="project-staff-title">
+										<strong>{project.title}</strong>
+										{project.subtitle && (
+											<small>{project.subtitle}</small>
+										)}
+									</div>
+									<span class="project-feature-go">
+										查看活动
+										<Icon name="material-symbols:arrow-outward-rounded" />
+									</span>
+								</div>
+							</a>
+						))}
+					</div>
+				</section>
+			)
 		}
-	</ul>
+
+		{
+			contribution && (
+			<section class="project-group" aria-labelledby="contributed-heading">
+				<div class="project-group-head">
+					<h2 id="contributed-heading">参与作品</h2>
+					<span class="project-group-count">01</span>
+				</div>
+
+				<div class="project-contribution">
+					<div class="project-contribution-media">
+						{contribution.links?.[0] && (
+							<a
+								class="project-contribution-item"
+								href={contribution.links[0].url}
+								target={
+									contribution.links[0].external
+										? "_blank"
+										: undefined
+								}
+								rel={
+									contribution.links[0].external
+										? "noopener noreferrer"
+										: undefined
+								}
+							>
+								<span class="project-contribution-figure">
+									<img
+										src={contribution.cover}
+										alt="单品《小小的我》封面"
+										loading="lazy"
+									/>
+								</span>
+								<span class="project-contribution-label">
+									单品《小小的我》
+								</span>
+							</a>
+						)}
+
+						<span
+							class="project-contribution-bridge"
+							aria-hidden="true"
+						>
+							<span>投稿于</span>
+							<b>→</b>
+						</span>
+
+						{contribution.links?.[1] && (
+							<a
+								class="project-contribution-item"
+								href={contribution.links[1].url}
+								target={
+									contribution.links[1].external
+										? "_blank"
+										: undefined
+								}
+								rel={
+									contribution.links[1].external
+										? "noopener noreferrer"
+										: undefined
+								}
+							>
+								<span class="project-contribution-figure">
+									<img
+										src={contribution.secondaryCover}
+										alt="2024芙宁娜生日会主视觉"
+										loading="lazy"
+									/>
+								</span>
+								<span class="project-contribution-label">
+									2024芙宁娜生日会
+								</span>
+							</a>
+						)}
+					</div>
+
+					<div class="project-contribution-body">
+						<span class="project-role is-contributor">
+							{contribution.role}
+						</span>
+						<h3>{contribution.title}</h3>
+						<p class="project-contribution-sub">
+							{contribution.subtitle}
+						</p>
+						<div class="project-contribution-tags">
+							{contribution.tags?.map((tag) => (
+								<span>#{tag}</span>
+							))}
+						</div>
+						<div class="project-contribution-links">
+							{contribution.links?.map((link) => (
+								<a
+									class="project-link"
+									href={link.url}
+									target={
+										link.external ? "_blank" : undefined
+									}
+									rel={
+										link.external
+											? "noopener noreferrer"
+											: undefined
+									}
+								>
+									{link.label}
+									<Icon name="material-symbols:arrow-outward-rounded" />
+								</a>
+							))}
+						</div>
+					</div>
+				</div>
+			</section>
+		)
+	}
 </MainGridLayout>
 
 <style>
-	.project-archive {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
+	.project-group + .project-group {
+		margin-top: 3rem;
 	}
 
-	.project-archive-row {
+	.project-group-head {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
+		justify-content: space-between;
 		gap: 1rem;
-		padding: 1.35rem 1.5rem;
+		margin-bottom: 1.1rem;
+		padding-bottom: 0.8rem;
+		border-bottom: 1px dashed var(--line-divider);
+	}
+
+	.project-group-head h2 {
+		margin: 0;
+		color: var(--deep-text);
+		font-family: var(--font-display, sans-serif);
+		font-size: 1.55rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+	}
+
+	.project-group-count {
+		color: var(--muted, var(--content-meta));
+		font-size: 0.68rem;
+		letter-spacing: 0.14em;
+	}
+
+	.project-feature-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.2rem;
+	}
+
+	.project-feature {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
 		border: 1px solid var(--line-divider);
-		border-radius: 1.1rem;
+		border-radius: var(--r-lg, 1.5rem);
 		background: var(--card-bg);
 		color: var(--deep-text);
 		text-decoration: none;
+		box-shadow: 0 18px 36px -30px
+			color-mix(in oklab, var(--primary) 45%, transparent);
 		transition:
-			transform 0.2s ease,
-			border-color 0.2s ease,
-			box-shadow 0.2s ease;
+			transform 0.25s ease,
+			box-shadow 0.25s ease,
+			border-color 0.25s ease;
 	}
 
-	a.project-archive-row:hover {
-		transform: translateY(-2px);
-		border-color: color-mix(in oklab, var(--primary) 35%, transparent);
-		box-shadow: 0 18px 36px -28px
-			color-mix(in oklab, var(--primary) 55%, transparent);
+	.project-feature:hover {
+		transform: translateY(-4px);
+		border-color: color-mix(in oklab, var(--primary) 30%, var(--line-divider));
+		box-shadow: 0 24px 48px -28px
+			color-mix(in oklab, var(--primary) 48%, transparent);
 	}
 
-	.project-archive-num {
+	.project-feature-cover {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background: color-mix(in oklab, var(--primary) 7%, var(--card-bg));
+	}
+
+	.project-feature-cover img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.6s ease;
+	}
+
+	.project-feature:hover .project-feature-cover img {
+		transform: scale(1.04);
+	}
+
+	.project-feature-body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		padding: 1.1rem 1.25rem 1.2rem;
+	}
+
+	.project-feature-title {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.6rem;
+	}
+
+	.project-feature-title strong {
+		color: var(--deep-text);
+		font-size: 1.12rem;
+		font-weight: 600;
+	}
+
+	.project-feature-title small {
+		flex: none;
+		color: var(--content-meta);
+		font-size: 0.64rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.project-feature-go {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
 		color: var(--primary);
-		font-family: var(--font-display, sans-serif);
 		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
+		font-weight: 600;
 	}
 
-	.project-archive-row strong {
-		font-size: 1.15rem;
-		font-weight: 700;
-	}
-
-	.project-archive-status {
-		margin-left: auto;
-		padding: 0.18rem 0.55rem;
-		border-radius: 999px;
-		background: color-mix(in oklab, var(--primary) 9%, var(--card-bg));
-		color: var(--primary);
-		font-size: 0.66rem;
-	}
-
-	.project-archive-arrow {
-		color: var(--primary);
-		font-size: 1rem;
+	.project-feature-go :global(svg) {
+		font-size: 0.8rem;
 		transition: transform 0.2s ease;
 	}
 
-	a.project-archive-row:hover .project-archive-arrow {
+	.project-feature:hover .project-feature-go :global(svg) {
 		transform: translate(2px, -2px);
+	}
+
+	.project-status {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.28rem 0.7rem;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.9);
+		font-size: 0.64rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+		box-shadow: 0 4px 10px -6px rgba(60, 110, 220, 0.45);
+	}
+
+	.project-status::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+
+	.project-status.is-active {
+		color: #0e7490;
+	}
+
+	.project-status.is-active::before {
+		background: #f59e0b;
+	}
+
+	.project-status.is-past {
+		color: #64748b;
+	}
+
+	.project-role {
+		display: inline-flex;
+		align-self: flex-start;
+		padding: 0.16rem 0.5rem;
+		border-radius: 999px;
+		font-size: 0.58rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+	}
+
+	.project-role.is-organizer {
+		background: color-mix(in oklab, var(--primary) 9%, var(--card-bg));
+		color: color-mix(in oklab, var(--primary) 78%, var(--content-meta));
+	}
+
+	.project-role.is-contributor {
+		background: color-mix(in oklab, #f0a868 13%, var(--card-bg));
+		color: #b45309;
+	}
+
+	.project-role.is-staff {
+		background: color-mix(in oklab, #2fb8a6 12%, var(--card-bg));
+		color: #0f766e;
+	}
+
+	:global(.dark) .project-role.is-organizer {
+		background: color-mix(in oklab, #8cc6ff 12%, var(--card-bg));
+		color: #b9d4ff;
+	}
+
+	:global(.dark) .project-role.is-contributor {
+		background: color-mix(in oklab, #f0a868 14%, var(--card-bg));
+		color: #f4c48d;
+	}
+
+	:global(.dark) .project-role.is-staff {
+		background: color-mix(in oklab, #2fb8a6 16%, var(--card-bg));
+		color: #8ee0d3;
+	}
+
+	.project-staff-list {
+		display: grid;
+		gap: 1.2rem;
+	}
+
+	.project-staff {
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		overflow: hidden;
+		border: 1px solid var(--line-divider);
+		border-radius: var(--r-lg, 1.5rem);
+		background: var(--card-bg);
+		color: var(--deep-text);
+		text-decoration: none;
+		box-shadow: 0 18px 36px -30px
+			color-mix(in oklab, var(--primary) 45%, transparent);
+		transition:
+			transform 0.25s ease,
+			box-shadow 0.25s ease,
+			border-color 0.25s ease;
+	}
+
+	.project-staff:hover {
+		transform: translateY(-4px);
+		border-color: color-mix(in oklab, #2fb8a6 35%, var(--line-divider));
+		box-shadow: 0 24px 48px -28px
+			color-mix(in oklab, #2fb8a6 32%, transparent);
+	}
+
+	.project-staff-cover {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background: color-mix(in oklab, var(--primary) 7%, var(--card-bg));
+	}
+
+	.project-staff-cover img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.6s ease;
+	}
+
+	.project-staff:hover .project-staff-cover img {
+		transform: scale(1.04);
+	}
+
+	.project-staff-body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 0.65rem;
+		padding: 1.5rem;
+	}
+
+	.project-staff-title {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.project-staff-title strong {
+		color: var(--deep-text);
+		font-family: var(--font-display, sans-serif);
+		font-size: 1.35rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+	}
+
+	.project-staff-title small {
+		color: var(--content-meta);
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+	}
+
+	.project-contribution {
+		display: grid;
+		grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+		gap: 1.5rem;
+		padding: 1.4rem;
+		border: 1px dashed color-mix(in oklab, #f0a868 34%, var(--line-divider));
+		border-radius: var(--r-lg, 1.5rem);
+		background: linear-gradient(
+			180deg,
+			color-mix(in oklab, #fff6ec 55%, var(--card-bg)),
+			var(--card-bg)
+		);
+		box-shadow: 0 18px 36px -30px
+			color-mix(in oklab, #c58a52 30%, transparent);
+	}
+
+	.project-contribution-media {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: center;
+		gap: 0.85rem;
+		min-width: 0;
+	}
+
+	.project-contribution-item {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		min-width: 0;
+		color: var(--deep-text);
+		text-decoration: none;
+	}
+
+	.project-contribution-figure {
+		display: block;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		border: 4px solid var(--card-bg);
+		border-radius: 0.95rem;
+		background: var(--card-bg);
+		box-shadow: 0 14px 28px -20px
+			color-mix(in oklab, var(--primary) 50%, transparent);
+	}
+
+	.project-contribution-figure img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.5s ease;
+	}
+
+	.project-contribution-item:hover .project-contribution-figure img {
+		transform: scale(1.04);
+	}
+
+	.project-contribution-label {
+		overflow: hidden;
+		color: var(--content-meta);
+		font-size: 0.68rem;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.project-contribution-bridge {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.2rem;
+		color: color-mix(in oklab, #b45309 72%, var(--content-meta));
+		font-size: 0.6rem;
+		letter-spacing: 0.08em;
+		white-space: nowrap;
+	}
+
+	.project-contribution-bridge b {
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.project-contribution-body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 0.55rem;
+		min-width: 0;
+	}
+
+	.project-contribution-body h3 {
+		margin: 0;
+		color: var(--deep-text);
+		font-family: var(--font-display, sans-serif);
+		font-size: 1.35rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+	}
+
+	.project-contribution-sub {
+		margin: 0;
+		color: var(--content-meta);
+		font-size: 0.78rem;
+	}
+
+	.project-contribution-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		color: var(--primary);
+		font-size: 0.7rem;
+	}
+
+	.project-contribution-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.35rem;
+	}
+
+	.project-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.15rem;
+		padding: 0.32rem 0.65rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--primary) 7%, var(--card-bg));
+		color: var(--primary);
+		font-size: 0.66rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			background 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.project-link:hover {
+		background: var(--primary);
+		color: #ffffff;
+	}
+
+	.project-link :global(svg) {
+		font-size: 0.78rem;
+	}
+
+	@media (max-width: 900px) {
+		.project-feature-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.project-contribution {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.project-group + .project-group {
+			margin-top: 2.4rem;
+		}
+
+		.project-group-head h2 {
+			font-size: 1.3rem;
+		}
+
+		.project-contribution {
+			padding: 1rem;
+		}
+
+		.project-staff {
+			grid-template-columns: 1fr;
+		}
+
+		.project-staff-body {
+			padding: 1.1rem 1.2rem 1.2rem;
+		}
+
+		.project-contribution-media {
+			grid-template-columns: 1fr;
+			gap: 0.7rem;
+		}
+
+		.project-contribution-bridge {
+			flex-direction: row;
+			justify-content: center;
+			gap: 0.35rem;
+		}
+
+		.project-contribution-body {
+			padding: 0.2rem 0.15rem 0.4rem;
+		}
 	}
 </style>

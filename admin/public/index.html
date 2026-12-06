@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex,nofollow" />
+		<title>AIGO Studio · 本地内容台</title>
+		<link rel="icon" href="/favicon/ld.png" />
+		<link rel="stylesheet" href="/styles.css" />
+		<script src="/vendor/marked.umd.js"></script>
+		<script src="/app.js" defer></script>
+	</head>
+	<body>
+		<div class="app">
+			<aside class="sidebar">
+				<div class="brand">
+					<img
+						src="/assets/home/ld-aigo-logo-blue.png"
+						alt="AIGO"
+						class="brand-logo"
+					/>
+					<div class="brand-copy">
+						<strong>AIGO Studio</strong>
+						<span>本地内容台</span>
+					</div>
+				</div>
+
+				<button class="new-post" id="newPostBtn" type="button">
+					<span>＋</span> 新建文章
+				</button>
+
+				<label class="search">
+					<span>⌕</span>
+					<input
+						id="searchInput"
+						type="search"
+						placeholder="搜索标题、标签、分类…"
+						autocomplete="off"
+					/>
+				</label>
+
+				<div class="filters" id="filterTabs" role="tablist">
+					<button class="is-active" data-filter="all" type="button">
+						全部
+					</button>
+					<button data-filter="published" type="button">公开</button>
+					<button data-filter="draft" type="button">草稿</button>
+				</div>
+
+				<div class="list-head">
+					<span>文章</span>
+					<span id="postCount">0</span>
+				</div>
+				<div class="post-list" id="postList"></div>
+
+				<div class="sidebar-foot">
+					<button class="foot-btn" id="openPublishBtn" type="button">
+						<span>↗</span> 发布
+					</button>
+					<a class="foot-link" id="blogLink" href="#" target="_blank" rel="noreferrer">
+						打开博客 <span>↗</span>
+					</a>
+				</div>
+			</aside>
+
+			<main class="main">
+				<section class="empty" id="emptyState">
+					<div class="empty-orb">✿</div>
+					<h1>写点什么吧。</h1>
+					<p>从左侧选择一篇文章，或者创建新的草稿。</p>
+					<button class="primary-btn" id="emptyNewBtn" type="button">
+						新建文章
+					</button>
+				</section>
+
+				<section class="editor" id="editorView" hidden>
+					<header class="editor-top">
+						<button class="ghost-btn" id="backBtn" type="button">
+							← 文章
+						</button>
+						<div class="save-state" id="saveState">
+							<span class="state-dot"></span>
+							<span id="saveStateText">已保存</span>
+						</div>
+						<div class="editor-actions">
+							<a
+								class="ghost-btn"
+								id="previewLink"
+								href="#"
+								target="_blank"
+								rel="noreferrer"
+							>
+								预览 ↗
+							</a>
+							<button class="ghost-btn danger-ghost" id="trashBtn" type="button">
+								移入回收站
+							</button>
+							<button class="primary-btn" id="saveBtn" type="button">
+								保存
+							</button>
+						</div>
+					</header>
+
+					<div class="editor-scroll">
+						<div class="editor-hero">
+							<input
+								id="titleInput"
+								class="title-input"
+								placeholder="文章标题"
+								autocomplete="off"
+								maxlength="300"
+							/>
+							<div class="editor-meta">
+								<span class="meta-pill" id="slugPill">—</span>
+								<span class="meta-dot">·</span>
+								<span id="editorDate">—</span>
+								<span class="meta-dot">·</span>
+								<span id="editorStatus">草稿</span>
+							</div>
+						</div>
+
+						<details class="panel settings">
+							<summary>
+								<span>文章设置</span>
+								<small>Front Matter</small>
+							</summary>
+							<div class="settings-grid">
+								<label class="field">
+									<span>slug / 文件名</span>
+									<input id="slugInput" type="text" placeholder="hello-world" />
+									<small>已有文章不可改；新建时使用小写字母、数字、连字符。</small>
+								</label>
+								<label class="field">
+									<span>发布日期</span>
+									<input
+										id="publishedInput"
+										type="text"
+										placeholder="2026-12-06"
+										inputmode="numeric"
+									/>
+									<small>保持 YYYY-MM-DD，不要加引号。</small>
+								</label>
+								<label class="field">
+									<span>更新日期 <em>可选</em></span>
+									<input
+										id="updatedInput"
+										type="text"
+										placeholder="留空即可"
+										inputmode="numeric"
+									/>
+								</label>
+								<label class="field">
+									<span>分类</span>
+									<input id="categoryInput" type="text" placeholder="随笔" />
+								</label>
+								<label class="field field-wide">
+									<span>标签</span>
+									<input
+										id="tagsInput"
+										type="text"
+										placeholder="博客, Astro, Mizuki"
+									/>
+									<small>用逗号分隔。</small>
+								</label>
+								<label class="field field-wide">
+									<span>摘要</span>
+									<textarea
+										id="descriptionInput"
+										rows="2"
+										placeholder="给列表和 SEO 用的一段短描述"
+									></textarea>
+								</label>
+								<div class="field field-wide cover-field">
+									<span>封面图</span>
+									<div class="cover-row">
+										<div class="cover-preview" id="coverPreview">
+											<span>暂无封面</span>
+										</div>
+										<div class="cover-controls">
+											<input
+												id="imageInput"
+												type="text"
+												placeholder="/images/posts/cover.webp"
+											/>
+											<div class="button-row">
+												<button
+													class="ghost-btn"
+													id="coverUploadBtn"
+													type="button"
+												>
+													上传封面
+												</button>
+												<button
+													class="ghost-btn subtle"
+													id="coverClearBtn"
+													type="button"
+												>
+													清除
+												</button>
+											</div>
+											<input
+												id="coverFileInput"
+												type="file"
+												accept="image/png,image/jpeg,image/webp"
+												hidden
+											/>
+										</div>
+									</div>
+								</div>
+								<label class="field">
+									<span>语言</span>
+									<select id="langInput">
+										<option value="zh_CN">简体中文 zh_CN</option>
+										<option value="zh_TW">繁體中文 zh_TW</option>
+										<option value="en">English en</option>
+										<option value="ja">日本語 ja</option>
+									</select>
+								</label>
+								<label class="field">
+									<span>置顶优先级 <em>可选</em></span>
+									<input
+										id="priorityInput"
+										type="number"
+										step="1"
+										placeholder="数字越小越靠前"
+									/>
+								</label>
+								<div class="field toggles">
+									<label class="toggle">
+										<input id="draftInput" type="checkbox" />
+										<span>草稿</span>
+									</label>
+									<label class="toggle">
+										<input id="pinnedInput" type="checkbox" />
+										<span>置顶</span>
+									</label>
+									<label class="toggle">
+										<input id="commentInput" type="checkbox" />
+										<span>允许评论</span>
+									</label>
+								</div>
+							</div>
+
+							<details class="advanced">
+								<summary>高级 Front Matter</summary>
+								<div class="settings-grid">
+									<label class="field">
+										<span>作者</span>
+										<input id="authorInput" type="text" />
+									</label>
+									<label class="field">
+										<span>来源链接</span>
+										<input id="sourceLinkInput" type="text" />
+									</label>
+									<label class="field">
+										<span>License 名称</span>
+										<input id="licenseNameInput" type="text" />
+									</label>
+									<label class="field">
+										<span>License 链接</span>
+										<input id="licenseUrlInput" type="text" />
+									</label>
+									<label class="field">
+										<span>alias</span>
+										<input id="aliasInput" type="text" placeholder="bare-slug" />
+									</label>
+									<label class="field">
+										<span>permalink</span>
+										<input id="permalinkInput" type="text" placeholder="bare-slug" />
+									</label>
+									<div class="field toggles">
+										<label class="toggle">
+											<input id="encryptedInput" type="checkbox" />
+											<span>加密</span>
+										</label>
+										<label class="toggle">
+											<input id="hideHomeContentInput" type="checkbox" />
+											<span>隐藏首页内容</span>
+										</label>
+									</div>
+									<label class="field">
+										<span>密码</span>
+										<input id="passwordInput" type="text" autocomplete="off" />
+									</label>
+									<label class="field">
+										<span>密码提示</span>
+										<input id="passwordHintInput" type="text" />
+									</label>
+								</div>
+						</details>
+					</details>
+
+						<div class="mobile-tabs" id="mobileWorkspaceTabs">
+							<button id="mobileEditTab" class="is-active" type="button">
+								编辑
+							</button>
+							<button id="mobilePreviewTab" type="button">预览</button>
+						</div>
+
+						<div class="workspace" id="workspace">
+							<div class="editor-pane">
+								<div class="editor-toolbar" id="editorToolbar">
+									<button data-cmd="h2" type="button" title="标题">H2</button>
+									<button data-cmd="bold" type="button" title="加粗"><b>B</b></button>
+									<button data-cmd="italic" type="button" title="斜体"><i>I</i></button>
+									<button data-cmd="quote" type="button" title="引用">❝</button>
+									<button data-cmd="ul" type="button" title="无序列表">•</button>
+									<button data-cmd="ol" type="button" title="有序列表">1.</button>
+									<button data-cmd="link" type="button" title="链接">🔗</button>
+									<button data-cmd="code" type="button" title="行内代码">&lt;/&gt;</button>
+									<button data-cmd="codeblock" type="button" title="代码块">{ }</button>
+									<button data-cmd="hr" type="button" title="分割线">─</button>
+									<button data-cmd="image" type="button" title="上传图片">🖼</button>
+									<span class="toolbar-spacer"></span>
+									<span id="wordCount" class="word-count">0 字</span>
+								</div>
+								<textarea
+									id="bodyInput"
+									class="body-input"
+									spellcheck="false"
+									placeholder="在这里写 Markdown…"
+								></textarea>
+							</div>
+							<div class="preview-pane">
+								<div class="preview-head">
+									<span>预览</span>
+									<button class="ghost-btn subtle" id="mobilePreviewBtn" type="button">
+										切换预览
+									</button>
+								</div>
+								<article class="markdown-body" id="preview"></article>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section class="publish" id="publishView" hidden>
+					<header class="editor-top">
+						<button class="ghost-btn" id="publishBackBtn" type="button">
+							← 文章
+						</button>
+						<div class="save-state">
+							<span class="state-dot"></span>
+							<span>构建并推送</span>
+						</div>
+						<div class="editor-actions">
+							<button class="ghost-btn" id="refreshStatusBtn" type="button">
+								刷新状态
+							</button>
+						</div>
+					</header>
+					<div class="editor-scroll publish-scroll">
+						<div class="publish-hero">
+							<h1>发布到生产站</h1>
+							<p>只提交文章与文章图片；设计、配置和其他未提交改动不会带上。</p>
+						</div>
+
+						<div class="publish-grid">
+							<div class="panel publish-card">
+								<div class="publish-card-head">
+									<h2>仓库状态</h2>
+									<span class="branch-pill" id="branchPill">—</span>
+								</div>
+								<dl class="repo-meta">
+									<div><dt>最近提交</dt><dd id="lastCommit">—</dd></div>
+									<div><dt>生产站</dt><dd><a id="productionLink" href="#" target="_blank" rel="noreferrer">—</a></dd></div>
+								</dl>
+								<div class="notice" id="syncNotice" hidden></div>
+								<div class="notice warn" id="devNotice">
+									构建时建议先停止 `pnpm dev`，避免 dev server 与 build 争内存。
+								</div>
+							</div>
+
+							<div class="panel publish-card">
+								<div class="publish-card-head">
+									<h2>本次改动</h2>
+									<span id="contentCount">0</span>
+								</div>
+								<div class="change-list" id="contentChanges"></div>
+								<details class="other-changes" id="otherChangesWrap">
+									<summary>其他未提交改动（不会发布）</summary>
+									<div class="change-list muted" id="otherChanges"></div>
+								</details>
+							</div>
+						</div>
+
+						<div class="panel publish-form">
+							<label class="field">
+								<span>提交信息</span>
+								<input
+									id="commitMessage"
+									type="text"
+									maxlength="200"
+									placeholder="更新文章内容"
+								/>
+							</label>
+							<div class="publish-actions">
+								<button class="ghost-btn" id="buildOnlyBtn" type="button">
+									仅构建
+								</button>
+								<button class="primary-btn" id="publishBtn" type="button">
+									构建并推送
+								</button>
+							</div>
+						</div>
+
+						<div class="terminal-panel">
+							<div class="terminal-head">
+								<span>构建 / 推送日志</span>
+								<span id="terminalStatus">待命</span>
+							</div>
+							<pre id="publishLog" class="terminal">等待操作…</pre>
+						</div>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<div class="modal-backdrop" id="modalBackdrop" hidden>
+			<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+				<h2 id="modalTitle">确认</h2>
+				<div id="modalMessage" class="modal-message"></div>
+				<div class="modal-actions">
+					<button class="ghost-btn" id="modalCancel" type="button">取消</button>
+					<button class="primary-btn" id="modalConfirm" type="button">确认</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	</body>
+</html>
