@@ -14,6 +14,8 @@ export interface HomeLink {
 	description: string;
 	url: string;
 	icon: string;
+	/** 可选本地图标路径，优先级高于 icon */
+	image?: string;
 	/** 图标主色，用于卡片图标底色与悬浮描边 */
 	accent: string;
 	/** 是否为外部链接（新标签页打开） */
@@ -83,27 +85,11 @@ export const homeLinks: HomeLink[] = [
 		external: true,
 	},
 	{
-		name: "知乎",
-		description: "回答与文章",
-		url: "https://www.zhihu.com/people/lovedog-16",
-		icon: "fa7-brands:zhihu",
-		accent: "#1772f6",
-		external: true,
-	},
-	{
-		name: "小红书",
-		description: "生活碎片",
-		url: "https://www.xiaohongshu.com/user/profile/635806f8000000001802eca7",
-		icon: "simple-icons:xiaohongshu",
-		accent: "#ff2442",
-		external: true,
-	},
-	{
-		name: "微博",
-		description: "随手记录",
-		url: "https://weibo.com/u/7433043088",
-		icon: "fa7-brands:weibo",
-		accent: "#e6162d",
+		name: "Pixiv",
+		description: "插画与作品",
+		url: "https://www.pixiv.net/users/66113907",
+		icon: "fa7-brands:pixiv",
+		accent: "#0096fa",
 		external: true,
 	},
 	{
@@ -131,11 +117,44 @@ export const homeLinks: HomeLink[] = [
 		external: true,
 	},
 	{
-		name: "Pixiv",
-		description: "插画与作品",
-		url: "https://www.pixiv.net/users/66113907",
-		icon: "fa7-brands:pixiv",
-		accent: "#0096fa",
+		name: "知乎",
+		description: "回答与文章",
+		url: "https://www.zhihu.com/people/lovedog-16",
+		icon: "fa7-brands:zhihu",
+		accent: "#1772f6",
+		external: true,
+	},
+	{
+		name: "小红书",
+		description: "生活碎片",
+		url: "https://www.xiaohongshu.com/user/profile/635806f8000000001802eca7",
+		icon: "simple-icons:xiaohongshu",
+		accent: "#ff2442",
+		external: true,
+	},
+	{
+		name: "微博",
+		description: "随手记录",
+		url: "https://weibo.com/u/7433043088",
+		icon: "fa7-brands:weibo",
+		accent: "#e6162d",
+		external: true,
+	},
+	{
+		name: "Bluesky",
+		description: "社交动态",
+		url: "https://bsky.app/profile/lovedoggetowo.bsky.social",
+		icon: "simple-icons:bluesky",
+		accent: "#1185fe",
+		external: true,
+	},
+	{
+		name: "小黑盒",
+		description: "游戏社区",
+		url: "https://www.xiaoheihe.cn/bbs/user_profile_share?user_id=be0f69febc61&h_src=heyboxapp",
+		icon: "fa7-solid:gamepad",
+		image: "/images/social/xiaoheihe.webp",
+		accent: "#ff7a45",
 		external: true,
 	},
 	{
