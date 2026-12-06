@@ -5,7 +5,7 @@ const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 
 export const siteConfig: SiteConfig = {
 	title: "It's AIGO !",
-	subtitle: "写点代码，也写点生活",
+	subtitle: "日常与奇迹",
 	siteURL: "https://lovedog.blog.tendouaris.fans/", // 站点正式域名，必须以斜杠结尾
 	siteStartDate: "2026-11-27", // 站点开始运行日期，用于站点统计组件计算运行天数
 	timeZone: "Asia/Shanghai", // 文章日期使用的 IANA 时区，可改为 Asia/Tokyo、Europe/Berlin 等
