@@ -8,6 +8,8 @@
  * albumImages：旅行相册图片路径（public 下），留空则相册显示「暂无照片」。
  */
 
+import { travelAlbumImages } from "../data/travel-albums";
+
 export interface TravelPlace {
 	name: string;
 	region: string;
@@ -122,3 +124,10 @@ export const travelPlaces: TravelPlace[] = [
 		albumImages: [],
 	},
 ];
+
+for (const place of travelPlaces) {
+	const images = travelAlbumImages[place.slug];
+	if (images?.length) {
+		place.albumImages = images;
+	}
+}

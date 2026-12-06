@@ -3,6 +3,7 @@ import { getEntry, render } from "astro:content";
 import Comment from "@components/comment/index.astro";
 import { PageHeader } from "@components/features/page-header";
 import Markdown from "@components/misc/Markdown.astro";
+import { gameLinks } from "../config/gameLinksConfig";
 
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
@@ -32,9 +33,212 @@ const title = "OvO喵！";
 				<Content />
 			</Markdown>
 		</div>
-	</div>
+		</div>
 
-	<div class="mt-4">
-		<Comment path="/about/" />
-	</div>
+		<section
+			class="game-links card-base"
+			aria-labelledby="game-links-title"
+		>
+			<h2 id="game-links-title">
+				游戏<span class="dot">.</span>
+			</h2>
+			<div class="game-grid">
+				{
+					gameLinks.map((game) => (
+						<a
+							class="game-card"
+							href={game.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							style={`--game-accent:${game.accent}`}
+							aria-label={`${game.name}官网`}
+						>
+							<span class="game-mark">{game.mark}</span>
+							<span class="game-name">{game.name}</span>
+							<svg
+								class="game-arrow"
+								viewBox="0 0 16 16"
+								fill="none"
+								aria-hidden="true"
+							>
+								<path
+									d="M4 12 12 4M6 4h6v6"
+									stroke="currentColor"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+						</a>
+					))
+				}
+			</div>
+		</section>
+
+		<div class="mt-4">
+			<Comment path="/about/" />
+		</div>
+	</MainGridLayout>
+
+	<style>
+		.game-links {
+			margin-top: 1rem;
+			padding: 1.6rem 1.8rem;
+		}
+
+		.game-links h2 {
+			margin: 0 0 1.2rem;
+			color: var(--deep-text);
+			font-family: var(--font-display, sans-serif);
+			font-size: clamp(1.5rem, 2vw, 2rem);
+			font-weight: 600;
+			letter-spacing: 0.01em;
+		}
+
+		.game-links h2 .dot {
+			color: var(--primary);
+		}
+
+		.game-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+			gap: 0.65rem;
+		}
+
+		.game-card {
+			position: relative;
+			display: flex;
+			align-items: center;
+			gap: 0.7rem;
+			overflow: hidden;
+			padding: 0.7rem 0.8rem;
+			border: 1px solid var(--line-divider);
+			border-radius: 1rem;
+			background: color-mix(in oklab, var(--card-bg) 86%, transparent);
+			color: var(--deep-text);
+			text-decoration: none;
+			transition:
+				transform 0.2s ease,
+				border-color 0.2s ease,
+				box-shadow 0.2s ease;
+		}
+
+		.game-card::before {
+			content: "";
+			position: absolute;
+			right: -20%;
+			bottom: -70%;
+			width: 100px;
+			height: 100px;
+			border-radius: 50%;
+			background: color-mix(in oklab, var(--game-accent) 18%, transparent);
+			filter: blur(16px);
+			pointer-events: none;
+		}
+
+		.game-card:hover {
+			transform: translateY(-2px);
+			border-color: color-mix(
+				in oklab,
+				var(--game-accent) 42%,
+				var(--line-divider)
+			);
+			box-shadow: 0 12px 24px -18px
+				color-mix(in oklab, var(--game-accent) 65%, transparent);
+		}
+
+		.game-mark {
+			position: relative;
+			z-index: 1;
+			display: grid;
+			flex: none;
+			place-items: center;
+			width: 38px;
+			height: 38px;
+			border: 1px solid
+				color-mix(in oklab, var(--game-accent) 24%, transparent);
+			border-radius: 12px;
+			background: color-mix(
+				in oklab,
+				var(--game-accent) 16%,
+				var(--card-bg)
+			);
+			color: color-mix(in oklab, var(--game-accent) 68%, var(--deep-text));
+			font-family: var(--font-display, sans-serif);
+			font-size: 0.56rem;
+			font-weight: 800;
+			letter-spacing: 0.02em;
+		}
+
+		.game-name {
+			position: relative;
+			z-index: 1;
+			min-width: 0;
+			overflow: hidden;
+			font-size: 0.84rem;
+			font-weight: 600;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.game-arrow {
+			position: relative;
+			z-index: 1;
+			flex: none;
+			width: 14px;
+			height: 14px;
+			margin-left: auto;
+			color: var(--content-meta);
+			transition:
+				color 0.2s ease,
+				transform 0.2s ease;
+		}
+
+		.game-card:hover .game-arrow {
+			color: var(--game-accent);
+			transform: translate(2px, -2px);
+		}
+
+		:global(.dark) .game-card {
+			background: color-mix(in oklab, var(--card-bg) 88%, transparent);
+		}
+
+		@media (max-width: 640px) {
+			.game-links {
+				padding: 1.2rem 1rem;
+			}
+
+			.game-links h2 {
+				font-size: 1.4rem;
+			}
+
+			.game-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0.5rem;
+			}
+
+			.game-card {
+				gap: 0.55rem;
+				padding: 0.62rem 0.65rem;
+			}
+
+			.game-mark {
+				width: 34px;
+				height: 34px;
+				border-radius: 10px;
+				font-size: 0.5rem;
+			}
+
+			.game-name {
+				font-size: 0.76rem;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.game-card,
+			.game-arrow {
+				transition: none;
+			}
+		}
+	</style>
 </MainGridLayout>
