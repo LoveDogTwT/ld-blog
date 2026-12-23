@@ -22,6 +22,7 @@ const NAV_LINK_SELECTOR =
 const PATH_ALIAS: Record<string, string> = {
 	"/posts": "/archive",
 	"/rhythm": "/works",
+	"/games": "/works",
 };
 
 let hookAttempts = 0;

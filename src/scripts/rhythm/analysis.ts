@@ -1,25 +1,14 @@
-/**
- * 采音 / 节拍分析
- *
- * 改进点：
- * - SuperFlux 式频谱通量（与前后频点的上一帧最大值比较，抑制颤音误报）
- * - 低 / 中 / 高三个频段分别做自适应峰值检测，再合并成起音事件
- * - 局部均值 + 标准差阈值，适应前奏、主歌、副歌不同响度
- * - 抛物线插值细化起音时间，供谱面按网格对齐
- *
- * 谱面生成在 chart.ts，分析结果只负责“哪里响了、哪个频段响得强”。
- */
-
+/** 分频 SuperFlux、按曲目拟合的起音阈值和全曲拍点投票。 */
 import type { AudioAnalysis, OnsetEvent } from "./types";
 
 const TARGET_SR = 22050;
 const FFT_SIZE = 1024;
-const HOP = 256;
+const HOP = 128;
 const FFT_BINS = FFT_SIZE >> 1;
 const FRAME_RATE = TARGET_SR / HOP;
 const ANALYSIS_CHUNK = 192;
-/** 频谱通量峰值相对真实起音的系统性提前量，实测约 16ms。 */
-const ONSET_TIME_OFFSET = 0.016;
+// 以窗中心为时间基准。两跳差分在 Hann 窗上升沿达到峰值。
+const ONSET_TIME_OFFSET = (FFT_SIZE / 4 - HOP) / TARGET_SR;
 
 interface AnalysisOptions {
 	onProgress?: (label: string, progress: number) => void;
@@ -31,57 +20,16 @@ interface EnvelopeResult {
 	mid: Float32Array;
 	high: Float32Array;
 	rms: Float32Array;
-	combined: Float32Array;
 }
 
-type BandName = "combined" | "low" | "mid" | "high";
+type BandName = "low" | "mid" | "high";
 
 interface BandPeak {
-	frame: number;
 	time: number;
-	value: number;
 	strength: number;
 	band: BandName;
+	weak: boolean;
 }
-
-interface PeakConfig {
-	radiusSeconds: number;
-	stdFactor: number;
-	floorFactor: number;
-	minGapSeconds: number;
-	weight: number;
-}
-
-const PEAK_CONFIG: Record<BandName, PeakConfig> = {
-	combined: {
-		radiusSeconds: 0.3,
-		stdFactor: 0.8,
-		floorFactor: 0.012,
-		minGapSeconds: 0.052,
-		weight: 1,
-	},
-	low: {
-		radiusSeconds: 0.32,
-		stdFactor: 0.65,
-		floorFactor: 0.014,
-		minGapSeconds: 0.07,
-		weight: 1.12,
-	},
-	mid: {
-		radiusSeconds: 0.3,
-		stdFactor: 0.72,
-		floorFactor: 0.012,
-		minGapSeconds: 0.064,
-		weight: 1,
-	},
-	high: {
-		radiusSeconds: 0.26,
-		stdFactor: 0.86,
-		floorFactor: 0.018,
-		minGapSeconds: 0.05,
-		weight: 0.86,
-	},
-};
 
 function clamp(value: number, min: number, max: number): number {
 	return value < min ? min : value > max ? max : value;
@@ -179,12 +127,24 @@ class FFT {
 
 function toMono(buffer: AudioBuffer): Float32Array {
 	const targets = Math.max(1, Math.floor(buffer.duration * TARGET_SR));
-	const channels = Math.min(2, buffer.numberOfChannels);
+	let channels = Math.min(2, buffer.numberOfChannels);
 	const source: Float32Array[] = [];
 	for (let channel = 0; channel < channels; channel += 1) {
 		source.push(buffer.getChannelData(channel));
 	}
 
+	// 反相立体声直接取平均会消掉瞬态。
+	if (channels === 2) {
+		let sum = 0,
+			power = 0;
+		for (let i = 0; i < source[0].length; i++) {
+			const l = source[0][i],
+				r = source[1][i];
+			sum += (l + r) ** 2;
+			power += l * l + r * r;
+		}
+		if (sum < power * 0.1) channels = 1;
+	}
 	const ratio = buffer.sampleRate / TARGET_SR;
 	const mono = new Float32Array(targets);
 	for (let i = 0; i < targets; i += 1) {
@@ -194,6 +154,15 @@ function toMono(buffer: AudioBuffer): Float32Array {
 		let sample = 0;
 		for (let channel = 0; channel < channels; channel += 1) {
 			const data = source[channel];
+			// 降采样前按覆盖面积积分，避免 44.1 kHz 输入隔点抽取漏掉短瞬态。
+			if (ratio >= 1) {
+				const end = position + ratio;
+				for (let k = index; k < end; k++) {
+					const width = Math.min(end, k + 1) - Math.max(k, position);
+					sample += ((data[k] ?? 0) * width) / ratio;
+				}
+				continue;
+			}
 			const a = data[index] ?? 0;
 			const b = data[index + 1] ?? a;
 			sample += a + (b - a) * fraction;
@@ -217,22 +186,18 @@ async function buildEnvelopes(
 	mono: Float32Array,
 	options: AnalysisOptions,
 ): Promise<EnvelopeResult> {
-	const frameCount = Math.max(
-		1,
-		Math.floor(Math.max(0, mono.length - FFT_SIZE) / HOP) + 1,
-	);
+	const frameCount = Math.max(1, Math.ceil(mono.length / HOP));
 	const low = new Float32Array(frameCount);
 	const mid = new Float32Array(frameCount);
 	const high = new Float32Array(frameCount);
 	const rms = new Float32Array(frameCount);
-	const combined = new Float32Array(frameCount);
 
 	const fft = new FFT(FFT_SIZE);
 	const hann = makeHann(FFT_SIZE);
 	const real = new Float32Array(FFT_SIZE);
 	const imag = new Float32Array(FFT_SIZE);
 	const windowed = new Float32Array(FFT_SIZE);
-	const previousLog = new Float32Array(FFT_BINS);
+	const history = [new Float32Array(FFT_BINS), new Float32Array(FFT_BINS)];
 	const currentLog = new Float32Array(FFT_BINS);
 	const binHz = TARGET_SR / FFT_SIZE;
 
@@ -247,7 +212,8 @@ async function buildEnvelopes(
 	const highBins = Math.max(1, highEnd - highStart + 1);
 
 	for (let frame = 0; frame < frameCount; frame += 1) {
-		const start = frame * HOP;
+		const previousLog = history[frame % 2];
+		const start = frame * HOP - FFT_SIZE / 2;
 		let sumSquares = 0;
 		for (let i = 0; i < FFT_SIZE; i += 1) {
 			const sample = mono[start + i] ?? 0;
@@ -263,14 +229,13 @@ async function buildEnvelopes(
 		let lowFlux = 0;
 		let midFlux = 0;
 		let highFlux = 0;
-		for (let bin = 1; bin < FFT_BINS; bin += 1) {
+		for (let bin = 1; bin <= highEnd + 1; bin += 1) {
 			const magnitude =
-				Math.sqrt(real[bin] * real[bin] + imag[bin] * imag[bin]) /
-				FFT_SIZE;
-			const logMagnitude = Math.log1p(magnitude * 12);
+				Math.sqrt(real[bin] * real[bin] + imag[bin] * imag[bin]) / FFT_SIZE;
+			const logMagnitude = Math.log1p(magnitude * 180);
 			currentLog[bin] = logMagnitude;
 
-			// SuperFlux：和上一帧邻近频点的最大值比较，减少颤音/弯音的误报。
+			// SuperFlux：和前两跳邻近频点的最大值比较，减少颤音/弯音的误报。
 			const reference = Math.max(
 				previousLog[bin - 1] ?? 0,
 				previousLog[bin],
@@ -291,7 +256,7 @@ async function buildEnvelopes(
 		low[frame] = lowFlux / lowBins;
 		mid[frame] = midFlux / midBins;
 		high[frame] = highFlux / highBins;
-		combined[frame] = low[frame] * 1.22 + mid[frame] + high[frame] * 0.74;
+
 		previousLog.set(currentLog);
 
 		if (frame % ANALYSIS_CHUNK === 0) {
@@ -306,20 +271,7 @@ async function buildEnvelopes(
 	options.onProgress?.("正在检测起音", 0.84);
 	await yieldToMain();
 
-	return { low, mid, high, rms, combined };
-}
-
-function smoothEnvelope(values: Float32Array, radius: number): Float32Array {
-	const output = new Float32Array(values.length);
-	if (values.length === 0) return output;
-	const window = radius * 2 + 1;
-	let sum = 0;
-	for (let i = 0; i < values.length; i += 1) {
-		sum += values[i];
-		if (i >= window) sum -= values[i - window];
-		output[i] = sum / Math.min(i + 1, window);
-	}
-	return output;
+	return { low, mid, high, rms };
 }
 
 interface LocalStats {
@@ -342,170 +294,139 @@ function localStats(values: Float32Array, radius: number): LocalStats {
 		const to = Math.min(count - 1, i + radius);
 		const size = to - from + 1;
 		const average = (prefix[to + 1] - prefix[from]) / size;
-		const squareAverage =
-			(prefixSquares[to + 1] - prefixSquares[from]) / size;
+		const squareAverage = (prefixSquares[to + 1] - prefixSquares[from]) / size;
 		mean[i] = average;
 		std[i] = Math.sqrt(Math.max(0, squareAverage - average * average));
 	}
 	return { mean, std };
 }
 
-function detectBandPeaks(
-	values: Float32Array,
-	band: BandName,
-	config: PeakConfig,
-): BandPeak[] {
-	const count = values.length;
-	if (count < 8) return [];
-	const smoothed = smoothEnvelope(values, 1);
-	const radius = Math.max(6, Math.round(FRAME_RATE * config.radiusSeconds));
-	const stats = localStats(smoothed, radius);
-	let globalMax = 0;
-	for (let i = 0; i < count; i += 1) {
-		globalMax = Math.max(globalMax, smoothed[i]);
+// 用曲内局部峰值对比度做一维二均值聚类，分离底噪波动和突出起音。
+// 等强脉冲、过短片段可能只有一类，限制分界以保留连续弱音。
+function fitThreshold(contrasts: number[]): number {
+	let noise = 0.45;
+	let attack = 2.6;
+	for (let step = 0; step < 8; step++) {
+		const split = (noise + attack) / 2;
+		let low = 0,
+			high = 0,
+			n = 0;
+		for (const value of contrasts) {
+			if (value < split) {
+				low += value;
+				n++;
+			} else high += Math.min(value, 5);
+		}
+		if (!n || n === contrasts.length) break;
+		noise = low / n;
+		attack = high / (contrasts.length - n);
 	}
-	if (globalMax <= 0) return [];
+	return clamp(noise * 0.62 + attack * 0.38, 1, 1.65);
+}
 
-	const minGap = Math.max(2, Math.round(FRAME_RATE * config.minGapSeconds));
-	const peaks: BandPeak[] = [];
-	let lastFrame = -minGap * 2;
-
-	for (let frame = 3; frame < count - 3; frame += 1) {
-		const value = smoothed[frame];
-		const threshold =
-			stats.mean[frame] * 1.18 +
-			stats.std[frame] * config.stdFactor +
-			globalMax * config.floorFactor;
-		if (value <= threshold) continue;
-		if (value < smoothed[frame - 1] || value < smoothed[frame + 1]) continue;
-		if (frame - lastFrame < minGap) {
-			const previous = peaks[peaks.length - 1];
-			if (previous && value > previous.value) {
-				previous.frame = frame;
-				previous.value = value;
-				previous.band = band;
-				lastFrame = frame;
-			}
+function detectBandPeaks(values: Float32Array, band: BandName): BandPeak[] {
+	const smoothed = new Float32Array(values.length);
+	for (let i = 1; i < values.length - 1; i++)
+		smoothed[i] = (values[i - 1] + 2 * values[i] + values[i + 1]) / 4;
+	const stats = localStats(smoothed, Math.round(FRAME_RATE * 0.28));
+	const short = localStats(smoothed, Math.round(FRAME_RATE * 0.041));
+	const frames: number[] = [];
+	const contrasts: number[] = [];
+	const heights: number[] = [];
+	for (let i = 2; i < values.length - 2; i++) {
+		const v = smoothed[i];
+		if (v <= smoothed[i - 1] || v < smoothed[i + 1] || v <= short.mean[i])
 			continue;
-		}
-		let shift = 0;
-		const left = smoothed[frame - 1];
-		const middle = smoothed[frame];
-		const right = smoothed[frame + 1];
-		const denominator = left - 2 * middle + right;
-		if (Math.abs(denominator) > 1e-9) {
-			shift = clamp((0.5 * (left - right)) / denominator, -1, 1);
-		}
-		peaks.push({
-			frame,
-			time: (frame + shift) / FRAME_RATE + ONSET_TIME_OFFSET,
-			value,
-			strength: Math.max(0, value - stats.mean[frame]),
+		frames.push(i);
+		heights.push(v);
+		contrasts.push((v - stats.mean[i]) / (stats.std[i] + 1e-8));
+	}
+	const floor = Math.max(
+		1e-6,
+		percentile(
+			heights.sort((a, b) => a - b),
+			0.98,
+		) * 0.018,
+	);
+	const threshold = fitThreshold(contrasts);
+	const peaks: BandPeak[] = [];
+	const separation = band === "low" ? 0.051 : 0.036;
+	for (const [i, frame] of frames.entries()) {
+		const height = smoothed[frame];
+		if (height < floor) continue;
+		// 强拍抬高长窗阈值时，保留短窗内边界清楚、显著高于局部底噪的弱击。
+		const local = (height - short.mean[frame]) / (short.std[frame] + 1e-8);
+		const isolated = local > 1.95 && height > 3.4 * short.mean[frame];
+		if (contrasts[i] < threshold && !isolated) continue;
+		const left = smoothed[frame - 1],
+			right = smoothed[frame + 1];
+		const shift = (right - left) / (2 * (2 * height - left - right));
+		const peak = {
 			band,
-		});
-		lastFrame = frame;
+			weak: contrasts[i] < threshold,
+			time: (frame + shift) / FRAME_RATE + ONSET_TIME_OFFSET,
+			strength: Math.max(
+				(height - stats.mean[frame]) *
+					Math.min(1, Math.max(0, contrasts[i]) / 2),
+				isolated ? (height - short.mean[frame]) * 0.72 : 0,
+			),
+		};
+		const prev = peaks.at(-1);
+		if (prev && peak.time - prev.time < separation) {
+			if (peak.strength > prev.strength) peaks[peaks.length - 1] = peak;
+		} else peaks.push(peak);
 	}
-
-	if (peaks.length === 0) return [];
-	const strengths = peaks.map((peak) => peak.strength).sort((a, b) => a - b);
-	const reference = Math.max(0.0001, percentile(strengths, 0.9));
-	for (const peak of peaks) {
-		peak.strength = clamp(peak.strength / reference, 0, 1.3);
-	}
+	const ref = Math.max(
+		floor,
+		percentile(
+			peaks.map((p) => p.strength).sort((a, b) => a - b),
+			0.9,
+		),
+	);
+	for (const peak of peaks)
+		peak.strength = Math.min(1.5, Math.sqrt(peak.strength / ref));
 	return peaks;
 }
 
-function sampleBandMax(
-	values: Float32Array,
-	frame: number,
-	radius = 1,
-): number {
-	let max = 0;
-	const from = Math.max(0, frame - radius);
-	const to = Math.min(values.length - 1, frame + radius);
-	for (let i = from; i <= to; i += 1) {
-		max = Math.max(max, values[i]);
-	}
-	return max;
+interface Candidate extends OnsetEvent {
+	weak: boolean;
 }
 
-function pickOnsets(envelopes: EnvelopeResult): OnsetEvent[] {
-	const bands: Array<[BandName, Float32Array]> = [
-		["combined", envelopes.combined],
-		["low", envelopes.low],
-		["mid", envelopes.mid],
-		["high", envelopes.high],
-	];
-	const candidates: BandPeak[] = [];
-	for (const [band, values] of bands) {
-		candidates.push(
-			...detectBandPeaks(values, band, PEAK_CONFIG[band]),
-		);
-	}
-	if (candidates.length === 0) return [];
-
-	candidates.sort((a, b) => a.time - b.time);
-	const merged: OnsetEvent[] = [];
-	let group: BandPeak[] = [];
-
-	const flush = (): void => {
-		if (group.length === 0) return;
-		// 取综合通量最强的时间点；再采样三个频段，保留“这是鼓还是镲”的信息。
-		let strongest = group[0];
-		let strongestScore = -1;
-		for (const peak of group) {
-			const score =
-				sampleBandMax(envelopes.combined, peak.frame, 1) *
-				PEAK_CONFIG[peak.band].weight;
-			if (score > strongestScore) {
-				strongestScore = score;
-				strongest = peak;
-			}
+function pickOnsets(envelopes: EnvelopeResult): Candidate[] {
+	const candidates = (["low", "mid", "high"] as const)
+		.flatMap((b) => detectBandPeaks(envelopes[b], b))
+		.sort((a, b) => a.time - b.time);
+	const merged: Candidate[] = [];
+	for (let i = 0; i < candidates.length; ) {
+		const first = candidates[i];
+		const bands = { low: 0, mid: 0, high: 0 };
+		let weak = true;
+		let weighted = 0,
+			weight = 0;
+		// 相对组首合并，避免相邻频段依次触发时把整段滚奏链成一个音。
+		while (i < candidates.length && candidates[i].time - first.time < 0.031) {
+			const peak = candidates[i++];
+			weak &&= peak.weak;
+			bands[peak.band] = Math.max(bands[peak.band], peak.strength);
+			const w = peak.strength ** 2;
+			weight += w;
+			weighted += w * peak.time;
 		}
-		const low = sampleBandMax(envelopes.low, strongest.frame, 2);
-		const mid = sampleBandMax(envelopes.mid, strongest.frame, 2);
-		const high = sampleBandMax(envelopes.high, strongest.frame, 2);
-		const combinedValue = sampleBandMax(
-			envelopes.combined,
-			strongest.frame,
-			2,
-		);
+		const total = bands.low + bands.mid + bands.high;
+		const strongest = Math.max(bands.low, bands.mid, bands.high);
+		const strength = 0.64 * strongest + 0.23 * total;
+		if (strength < 0.13) continue;
 		merged.push({
-			time: strongest.time,
-			strength: combinedValue,
-			low,
-			mid,
-			high,
+			weak: weak && total === strongest,
+			time: weighted / weight,
+			strength,
+			low: bands.low / total,
+			mid: bands.mid / total,
+			high: bands.high / total,
 		});
-		group = [];
-	};
-
-	for (const peak of candidates) {
-		const last = group[group.length - 1];
-		if (last && peak.time - last.time > 0.045) {
-			flush();
-		}
-		group.push(peak);
 	}
-	flush();
-
-	if (merged.length === 0) return [];
-	const values = merged.map((event) => event.strength).sort((a, b) => a - b);
-	const reference = Math.max(0.00001, percentile(values, 0.9));
-	for (const event of merged) {
-		// 三个频段归一化成比例，写谱时可以直接判断“这一下更像鼓还是镲”。
-		const total = event.low + event.mid + event.high;
-		if (total > 1e-6) {
-			event.low /= total;
-			event.mid /= total;
-			event.high /= total;
-		}
-		event.strength = clamp(event.strength / reference, 0, 1.3);
-	}
-	return merged.filter((event) => event.strength >= 0.025);
+	return merged;
 }
-
-/* ── BPM / 拍点 ─────────────────────────────────────────── */
 
 interface TempoResult {
 	bpm: number;
@@ -513,14 +434,7 @@ interface TempoResult {
 	beatLength: number;
 }
 
-/**
- * 用已经检测到的起音做一次加权最小二乘拟合：
- * time = offset + beatIndex * beatLength
- *
- * 自相关只能给到“帧”级 BPM（22.05k / 256 帧率下约 0.8% 误差），
- * 对 3 分钟的歌会累积到半拍以上。这里只用落在拍点附近的起音重新拟合，
- * 可以把 BPM 和相位一起收紧，避免谱面越到后面越飘。
- */
+// 在候选相位附近做加权直线拟合，减少长曲末尾的累计误差。
 function refineTempoWithOnsets(
 	onsets: OnsetEvent[],
 	bpm: number,
@@ -540,15 +454,15 @@ function refineTempoWithOnsets(
 		let weightKT = 0;
 		let count = 0;
 		for (const onset of onsets) {
-			const beatIndex = Math.round(
-				(onset.time - offset) / beatLength,
-			);
+			const beatIndex = Math.round((onset.time - offset) / beatLength);
 			if (beatIndex < 0) continue;
 			const predicted = offset + beatIndex * beatLength;
-			if (Math.abs(onset.time - predicted) > beatLength * 0.22) {
+			if (
+				Math.abs(onset.time - predicted) > Math.min(0.045, beatLength * 0.12)
+			) {
 				continue;
 			}
-			const weight = clamp(onset.strength, 0.25, 1.25);
+			const weight = onset.strength ** 2;
 			weightSum += weight;
 			weightK += weight * beatIndex;
 			weightT += weight * onset.time;
@@ -561,175 +475,69 @@ function refineTempoWithOnsets(
 		if (Math.abs(denominator) < 1e-9) break;
 		const fittedLength =
 			(weightSum * weightKT - weightK * weightT) / denominator;
-		const fittedOffset =
-			(weightT - fittedLength * weightK) / weightSum;
+		const fittedOffset = (weightT - fittedLength * weightK) / weightSum;
 		if (!Number.isFinite(fittedLength) || fittedLength <= 0) break;
 		if (Math.abs(fittedLength - beatLength) > beatLength * 0.06) {
 			break;
 		}
 		beatLength = fittedLength;
-		offset =
-			((fittedOffset % beatLength) + beatLength) % beatLength;
+		offset = ((fittedOffset % beatLength) + beatLength) % beatLength;
 	}
 
 	const refinedBpm = 60 / beatLength;
-	if (refinedBpm < 65 || refinedBpm > 190) {
+	if (refinedBpm < 60 || refinedBpm > 220) {
 		return { bpm, beatOffset, beatLength: 60 / bpm };
 	}
 	return { bpm: refinedBpm, beatOffset: offset, beatLength };
 }
 
-function detectTempo(
-	envelopes: EnvelopeResult,
-	onsets: OnsetEvent[],
-	duration: number,
-): TempoResult {
-	const history = smoothEnvelope(envelopes.combined, 1);
-	const stats = localStats(history, Math.round(FRAME_RATE * 0.18));
-	const envelope = new Float32Array(history.length);
-	for (let i = 0; i < history.length; i += 1) {
-		envelope[i] = Math.max(0, history[i] - stats.mean[i] * 0.92);
-	}
-
-	const minBpm = 55;
-	const maxBpm = 200;
-	const minLag = Math.max(2, Math.floor((FRAME_RATE * 60) / maxBpm));
-	const maxLag = Math.min(
-		Math.floor(envelope.length * 0.6),
-		Math.ceil((FRAME_RATE * 60) / minBpm),
-	);
-
-	if (maxLag <= minLag) {
-		return { bpm: 120, beatOffset: 0, beatLength: 0.5 };
-	}
-
-	const acf = new Float32Array(maxLag + 1);
-	let energy = 0;
-	for (let i = 0; i < envelope.length; i += 1) {
-		energy += envelope[i] * envelope[i];
-	}
-	if (energy <= 1e-9) {
-		return { bpm: 120, beatOffset: 0, beatLength: 0.5 };
-	}
-
-	const stride = envelope.length > 12000 ? 2 : 1;
-	for (let lag = minLag; lag <= maxLag; lag += 1) {
-		let sum = 0;
-		let samples = 0;
-		for (let i = 0; i + lag < envelope.length; i += stride) {
-			sum += envelope[i] * envelope[i + lag];
-			samples += 1;
-		}
-		acf[lag] = samples > 0 ? sum / samples : 0;
-	}
-
-	let acfMax = 0;
-	for (let lag = minLag; lag <= maxLag; lag += 1) {
-		acfMax = Math.max(acfMax, acf[lag]);
-	}
-	if (acfMax <= 0) {
-		return { bpm: 120, beatOffset: 0, beatLength: 0.5 };
-	}
-	for (let lag = minLag; lag <= maxLag; lag += 1) {
-		acf[lag] /= acfMax;
-	}
-
-	const candidates: number[] = [];
-	for (let lag = minLag + 1; lag < maxLag; lag += 1) {
-		if (acf[lag] < 0.12) continue;
-		if (acf[lag] >= acf[lag - 1] && acf[lag] >= acf[lag + 1]) {
-			candidates.push(lag);
-		}
-	}
-	candidates.sort((a, b) => acf[b] - acf[a]);
-	if (candidates.length === 0) {
-		candidates.push(
-			clamp(Math.round((FRAME_RATE * 60) / 120), minLag, maxLag),
-		);
-	}
-	candidates.length = Math.min(candidates.length, 6);
-
-	const interpolateAcf = (lag: number): number => {
-		if (lag < minLag || lag > maxLag) return 0;
-		const lower = Math.floor(lag);
-		const upper = Math.min(maxLag, lower + 1);
-		const fraction = lag - lower;
-		return acf[lower] * (1 - fraction) + acf[upper] * fraction;
-	};
-
-	let bestBpm = 120;
-	let bestScore = -1;
-	const refineLag = (lag: number): number => {
-		const center = clamp(
-			Math.round(lag),
-			minLag + 1,
-			maxLag - 1,
-		);
-		const left = acf[center - 1];
-		const middle = acf[center];
-		const right = acf[center + 1];
-		const denominator = left - 2 * middle + right;
-		const shift =
-			Math.abs(denominator) > 1e-9
-				? clamp((0.5 * (left - right)) / denominator, -0.5, 0.5)
-				: 0;
-		return clamp(center + shift, minLag, maxLag);
-	};
-	for (const lag of candidates) {
-		const refinedBase = refineLag(lag);
-		const baseBpm = (60 * FRAME_RATE) / refinedBase;
-		for (const multiple of [0.5, 1, 2]) {
-			const bpm = baseBpm * multiple;
-			if (bpm < 65 || bpm > 190) continue;
-			const candidateLag = refinedBase / multiple;
-			const correlation = interpolateAcf(candidateLag);
-			if (correlation <= 0) continue;
-			const prior = Math.exp(-0.5 * (Math.log(bpm / 120) / 0.38) ** 2);
-			const score = correlation * prior;
-			if (score > bestScore) {
-				bestScore = score;
-				bestBpm = bpm;
+// 将所有起音折叠到一拍。频率步长随时长缩小，降低长曲的累积误差。
+// 扣掉均匀分布的背景票，避免慢速候选仅凭更宽的时间窗胜出。
+function detectTempo(onsets: OnsetEvent[], duration: number): TempoResult {
+	if (onsets.length < 4)
+		return {
+			bpm: 120,
+			beatLength: 0.5,
+			beatOffset: (onsets[0]?.time ?? 0) % 0.5,
+		};
+	const bins = 64;
+	const votes = new Float64Array(bins);
+	const weights = onsets.map((o) => o.strength ** 2 * (1 + o.low * 0.6));
+	const total = weights.reduce((a, b) => a + b, 0);
+	let bestScore = -Infinity,
+		bestBpm = 120,
+		bestOffset = 0;
+	const sweep = (from: number, to: number, step: number) => {
+		for (let bpm = from; bpm <= to; bpm += step) {
+			votes.fill(0);
+			const scale = (bins * bpm) / 60;
+			for (let i = 0; i < onsets.length; i++) {
+				const phase = Math.round(onsets[i].time * scale) & 63;
+				votes[phase] += weights[i];
+			}
+			const radius = Math.round(clamp(0.032 * scale, 3, 8));
+			const prior = Math.exp(-0.5 * (Math.log(bpm / 132) / 0.66) ** 2);
+			for (let phase = 0; phase < bins; phase++) {
+				let sum = 0;
+				for (let k = 1 - radius; k < radius; k++) {
+					const bin = phase + k;
+					sum +=
+						(1 - Math.abs(k) / radius) *
+						(votes[bin & 63] + 0.28 * votes[(bin + 32) & 63]);
+				}
+				const score =
+					((sum - (total * radius * 1.28) / bins) * prior) / Math.sqrt(bpm);
+				if (score > bestScore) {
+					bestScore = score;
+					bestBpm = bpm;
+					bestOffset = phase / scale;
+				}
 			}
 		}
-	}
-
-	if (bestScore <= 0) {
-		bestBpm = clamp((60 * FRAME_RATE) / candidates[0], 70, 180);
-	}
-
-	bestBpm = clamp(bestBpm, 65, 190);
-	const beatLength = 60 / bestBpm;
-	let bestOffset = 0;
-	let bestEnergy = -1;
-	const phaseSteps = 192;
-	for (let step = 0; step < phaseSteps; step += 1) {
-		const offset = (step / phaseSteps) * beatLength;
-		let sum = 0;
-		let beats = 0;
-		for (let time = offset; time < duration - 0.05; time += beatLength) {
-			const index = Math.round(time * FRAME_RATE);
-			if (index < 0 || index >= envelope.length) continue;
-			const value = Math.max(
-				envelope[index],
-				envelope[index - 1] ?? 0,
-				envelope[index + 1] ?? 0,
-			);
-			sum += value;
-			beats += 1;
-		}
-		if (beats > 0) {
-			const average = sum / beats;
-			if (average > bestEnergy) {
-				bestEnergy = average;
-				bestOffset = offset;
-			}
-		}
-	}
-
-	if (onsets.length > 0 && bestEnergy <= 0) {
-		bestOffset = onsets[0].time % beatLength;
-	}
-
+	};
+	const step = clamp(7.5 / duration, 0.0125, 0.5);
+	sweep(60, 220, step);
+	sweep(Math.max(60, bestBpm - step), Math.min(220, bestBpm + step), step / 12);
 	return refineTempoWithOnsets(onsets, bestBpm, bestOffset);
 }
 
@@ -753,14 +561,28 @@ export async function analyzeAudioBuffer(
 	options.onProgress?.("正在识别起音", 0.9);
 	await yieldToMain();
 
-	const onsets = pickOnsets(envelopes);
+	const candidates = pickOnsets(envelopes);
 	if (options.shouldAbort?.()) {
 		throw new DOMException("Analysis aborted", "AbortError");
 	}
 	options.onProgress?.("正在锁定节拍", 0.94);
 	await yieldToMain();
 
-	const tempo = detectTempo(envelopes, onsets, buffer.duration);
+	const strong = candidates.filter((o) => !o.weak);
+	const tempo = detectTempo(
+		strong.length >= 8 ? strong : candidates,
+		buffer.duration,
+	);
+	// 单频段短窗补检需要节奏证据。强起音不受全曲恒速假设限制。
+	const onsets = candidates.filter((o) => {
+		if (!o.weak) return true;
+		const beat = (o.time - tempo.beatOffset) / tempo.beatLength;
+		return [4, 3].some(
+			(div) =>
+				Math.abs(beat - Math.round(beat * div) / div) * tempo.beatLength <
+				0.016,
+		);
+	});
 	options.onProgress?.("正在整理谱面", 1);
 	await yieldToMain();
 

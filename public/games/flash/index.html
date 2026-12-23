@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>声光反应 · 反应力小游戏集</title>
+		<meta
+			name="description"
+			content="声光反应：等它亮，一亮就按。最纯粹的简单反应测试，5～50 次可选，取平均。"
+		/>
+		<meta name="theme-color" content="#0b0e18" />
+		<script src="../theme.js"></script>
+		<link rel="stylesheet" href="../common.css" />
+		<link rel="stylesheet" href="./style.css" />
+		<link rel="stylesheet" href="../themes.css" />
+	</head>
+	<body class="games-standalone">
+		<div class="app">
+			<header class="bar">
+				<div class="bar-title">
+					<a class="bar-back" href="/games/" title="返回反应力小游戏集" aria-label="返回反应力小游戏集">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M15 5l-7 7 7 7" />
+						</svg>
+					</a>
+					<span class="bar-mark" aria-hidden="true"></span>
+					<div class="bar-text">
+						<strong>声光反应</strong>
+						<small>等它亮 · 一亮就按</small>
+					</div>
+				</div>
+				<div class="bar-actions">
+					<button id="btnSound" class="icon-btn" type="button" aria-pressed="true" title="音效开关">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 9v6h4l5 4V5L8 9H4z" />
+							<path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+							<path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+						</svg>
+					</button>
+					<button id="btnFull" class="icon-btn" type="button" title="全屏">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+							<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+						</svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="stage-wrap">
+				<div class="stage" id="stage">
+					<canvas id="scene"></canvas>
+
+					<div class="hud">
+						<div class="hud-tl">
+							<span class="hud-k">TRIAL</span>
+							<span class="hud-line"><span id="hudIndex">01 / 10</span></span>
+						</div>
+						<div class="hud-tr">
+							<span class="hud-k">LAST</span>
+							<span id="hudLast">—</span>
+						</div>
+						<div class="hud-bl">
+							<span class="hud-k">AVG</span>
+							<span id="hudAvg">—</span>
+						</div>
+						<div class="hud-br" id="hudPips"></div>
+					</div>
+
+					<div class="overlay is-open" id="startOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">AIGO ARCADE / 04</div>
+							<h1 class="panel-title">声光反应</h1>
+							<p class="panel-desc">等它亮，一亮就按。最纯粹的简单反应 —— 没有瞄准，没有预判，只有那零点几秒。</p>
+							<ul class="rule-list">
+								<li><b>信号</b>中央的灯会随机等 1.2～3.6 秒后亮起，同时响一声。</li>
+								<li><b>操作</b>亮了立刻按 <em>空格</em> / 点屏幕 / 点鼠标。</li>
+								<li><b>抢跑</b>灯还没亮就按，这一轮作废。</li>
+								<li><b>计分</b>次数可选 5～50 次，取平均反应时间。</li>
+								<li><b>计时</b>从灯真正亮到屏幕上算起，已扣除显示链路延迟，和主流反应测试同口径。</li>
+							</ul>
+							<div class="field">
+								<span class="field-label">测试次数<span id="trialNote">10 次</span></span>
+								<div class="segmented is-6" id="trialGroup" role="group" aria-label="测试次数">
+									<button type="button" data-trials="5" aria-pressed="false">5<span>快速</span></button>
+									<button type="button" data-trials="10" aria-pressed="true">10<span>标准</span></button>
+									<button type="button" data-trials="15" aria-pressed="false">15<span>进阶</span></button>
+									<button type="button" data-trials="20" aria-pressed="false">20<span>稳定</span></button>
+									<button type="button" data-trials="30" aria-pressed="false">30<span>长测</span></button>
+									<button type="button" data-trials="50" aria-pressed="false">50<span>极限</span></button>
+								</div>
+							</div>
+							<button class="btn btn-primary" id="btnStart" type="button">开始测试</button>
+							<p class="panel-foot" id="bestLine">个人最佳：—</p>
+						</div>
+					</div>
+
+					<div class="overlay" id="endOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">SESSION REPORT</div>
+							<div class="grade-row">
+								<div class="grade" id="gradeRank">B</div>
+								<div class="grade-meta">
+									<strong id="gradeLabel">正常水准</strong>
+									<small id="gradeDesc">反应速度在普通人范围里</small>
+								</div>
+							</div>
+							<div class="stat-grid">
+								<div class="stat"><span>平均反应</span><b id="statAvg">—</b></div>
+								<div class="stat"><span>最快一轮</span><b id="statBest">—</b></div>
+								<div class="stat"><span>最慢一轮</span><b id="statWorst">—</b></div>
+								<div class="stat"><span>抢跑</span><b id="statFalse">—</b></div>
+							</div>
+							<div class="trial-strip" id="trialStrip"></div>
+							<div class="panel-actions">
+								<button class="btn btn-primary" id="btnAgain" type="button">再来一次</button>
+								<button class="btn btn-ghost" id="btnCopy" type="button">复制成绩</button>
+							</div>
+							<p class="panel-foot" id="endFoot"></p>
+							<button class="panel-link" id="btnSetup" type="button">调整测试次数</button>
+						</div>
+					</div>
+				</div>
+			</main>
+
+			<p class="tips">灯亮立刻按 <b>空格</b> 或点屏幕 · 没亮就按算抢跑</p>
+		</div>
+
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+		<script src="../timing.js"></script>
+		<script src="../sfx.js"></script>
+		<script src="./game.js" defer></script>
+	</body>
+</html>

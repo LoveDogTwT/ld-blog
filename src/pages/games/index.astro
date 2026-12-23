@@ -1,0 +1,274 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+/**
+ * 反应力小游戏集索引页
+ * 使用博客主布局，保留站点顶栏（导航 / 搜索 / 个性化切换）与页脚；
+ * 四个小游戏本体仍是 public/games/ 下的静态页面。
+ */
+---
+
+<MainGridLayout
+	title="反应力小游戏集"
+	description="几个短平快的反应力小游戏：架狙挑战、点靶、追踪、声光反应。点开就能玩，成绩只存在你自己的浏览器里。"
+>
+	<Fragment slot="head">
+		<link rel="stylesheet" href="/games/style.css" />
+		<link rel="stylesheet" href="/games/themes.css" />
+	</Fragment>
+
+	<div class="wrap arcade-embed">
+		<section class="hero">
+			<p class="eyebrow">REACTION TRAINING GROUND</p>
+			<h1>反应力小游戏集</h1>
+			<p class="lede">
+				几个短平快的小游戏，专门练反应和手速。点开就能玩，不用注册，成绩只存在你自己的浏览器里。
+			</p>
+		</section>
+
+		<main class="game-grid">
+			<a class="card is-live" href="/games/sniper/index.html">
+				<div class="thumb">
+					<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+						<defs>
+							<pattern id="s-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+								<path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity="0.05" />
+							</pattern>
+						</defs>
+						<rect width="320" height="180" fill="#0f131d" />
+						<rect width="320" height="180" fill="url(#s-grid)" />
+
+						<!-- 两侧掩体，中间留出一条架点的缝 -->
+						<rect x="-10" y="24" width="64" height="132" rx="10" fill="#2b3242" />
+						<rect x="266" y="24" width="64" height="132" rx="10" fill="#2b3242" />
+
+						<!-- 目标横穿缝隙的路线 -->
+						<path d="M54 106 L266 74" fill="none" stroke="#9fb4ff" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 5" />
+
+						<!-- 开镜后的准星 -->
+						<circle cx="160" cy="90" r="64" fill="none" stroke="#9fb4ff" stroke-opacity="0.5" stroke-width="1.5" />
+						<circle cx="160" cy="90" r="57" fill="none" stroke="#9fb4ff" stroke-opacity="0.14" stroke-width="1" />
+						<path d="M96 90H142M178 90H224M160 26V72M160 108V154" fill="none" stroke="#9fb4ff" stroke-opacity="0.42" stroke-width="1.2" />
+						<path d="M130 85v10M112 87v6M190 85v10M208 87v6M155 60h10M157 42h6M155 120h10M157 138h6" fill="none" stroke="#9fb4ff" stroke-opacity="0.32" stroke-width="1.2" />
+
+						<!-- 正好走进准星的目标 -->
+						<circle cx="160" cy="90" r="16" fill="none" stroke="#9fb4ff" stroke-opacity="0.35" stroke-width="1.5" />
+						<circle cx="160" cy="90" r="8.5" fill="#9fb4ff" />
+					</svg>
+				</div>
+				<div class="body">
+					<div class="row">
+						<h2>架狙挑战</h2>
+						<span class="badge badge-live">可玩</span>
+					</div>
+					<p class="desc">
+						从暗道架中门、匪口架 A 门，到 B 通和 A 小。识破跳探，练习窄缝和宽口，分别测命中率和反应时间。
+					</p>
+					<div class="tags">
+						<span>CS2 架点</span>
+						<span>±200 ms</span>
+						<span>10 回合</span>
+					</div>
+					<div class="foot">
+						<span class="best" id="bestSniper">个人最佳：—</span>
+						<span class="go">
+							开始
+							<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M9 5l7 7-7 7" />
+							</svg>
+						</span>
+					</div>
+				</div>
+			</a>
+
+			<a class="card is-live" href="/games/flick/index.html">
+				<div class="thumb">
+					<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+						<defs>
+							<pattern id="f-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+								<path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity="0.05" />
+							</pattern>
+						</defs>
+						<rect width="320" height="180" fill="#0f131d" />
+						<rect width="320" height="180" fill="url(#f-grid)" />
+						<g fill="#2b3242">
+							<circle cx="70" cy="54" r="7" />
+							<circle cx="246" cy="44" r="6" />
+							<circle cx="262" cy="132" r="7" />
+							<circle cx="96" cy="140" r="6" />
+							<circle cx="180" cy="146" r="5" />
+						</g>
+						<circle cx="160" cy="88" r="20" fill="none" stroke="#9fb4ff" stroke-opacity="0.35" stroke-width="1.5" />
+						<circle cx="160" cy="88" r="12" fill="#9fb4ff" />
+						<path d="M186 62 L204 44" stroke="#9fb4ff" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="3 4" />
+					</svg>
+				</div>
+				<div class="body">
+					<div class="row">
+						<h2>点靶</h2>
+						<span class="badge badge-live">可玩</span>
+					</div>
+					<p class="desc">靶子随机位置闪现，看到就点。一轮 6～30 个可选，点空算脱靶，3 秒没打中算漏 —— 快，但别点到空气。</p>
+					<div class="tags">
+						<span>甩枪</span>
+						<span>6–30 靶</span>
+					</div>
+					<div class="foot">
+						<span class="best" id="bestFlick">个人最佳：—</span>
+						<span class="go">开始 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></span>
+					</div>
+				</div>
+			</a>
+
+			<a class="card is-live" href="/games/track/index.html">
+				<div class="thumb">
+					<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+						<defs>
+							<pattern id="t-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+								<path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity="0.05" />
+							</pattern>
+						</defs>
+						<rect width="320" height="180" fill="#0f131d" />
+						<rect width="320" height="180" fill="url(#t-grid)" />
+						<path d="M28 140 C 84 44, 150 168, 292 58" fill="none" stroke="#9fb4ff" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 5" />
+						<circle cx="216" cy="96" r="11" fill="#9fb4ff" fill-opacity="0.14" />
+						<circle cx="236" cy="88" r="12" fill="#9fb4ff" fill-opacity="0.26" />
+						<circle cx="258" cy="78" r="13" fill="#9fb4ff" fill-opacity="0.5" />
+						<circle cx="282" cy="66" r="13" fill="#9fb4ff" />
+						<circle cx="282" cy="66" r="21" fill="none" stroke="#9fb4ff" stroke-opacity="0.4" stroke-width="1.5" />
+					</svg>
+				</div>
+				<div class="body">
+					<div class="row">
+						<h2>追踪跟枪</h2>
+						<span class="badge badge-live">可玩</span>
+					</div>
+					<p class="desc">目标不紧不慢地变向，准星要一直黏在它身上。20 秒，按贴住的时间占比算命中率。</p>
+					<div class="tags">
+						<span>跟枪</span>
+						<span>20 秒</span>
+					</div>
+					<div class="foot">
+						<span class="best" id="bestTrack">个人最佳：—</span>
+						<span class="go">开始 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></span>
+					</div>
+				</div>
+			</a>
+
+			<a class="card is-live" href="/games/flash/index.html">
+				<div class="thumb">
+					<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+						<defs>
+							<pattern id="r-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+								<path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity="0.05" />
+							</pattern>
+						</defs>
+						<rect width="320" height="180" fill="#0f131d" />
+						<rect width="320" height="180" fill="url(#r-grid)" />
+						<rect x="112" y="50" width="96" height="80" rx="10" fill="#9fb4ff" fill-opacity="0.12" stroke="#9fb4ff" stroke-opacity="0.45" />
+						<rect x="128" y="66" width="64" height="48" rx="6" fill="#9fb4ff" />
+						<path d="M160 78v14M160 100v3" stroke="#0f131d" stroke-width="4" stroke-linecap="round" />
+						<path d="M86 90h-14M234 90h14M160 34V22M160 146v12" stroke="#9fb4ff" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round" />
+					</svg>
+				</div>
+				<div class="body">
+					<div class="row">
+						<h2>声光反应</h2>
+						<span class="badge badge-live">可玩</span>
+					</div>
+					<p class="desc">等灯亮，一亮就按。最纯粹的简单反应，没有瞄准没有预判，5～50 次可选，取平均，抢跑这轮作废。</p>
+					<div class="tags">
+						<span>简单反应</span>
+						<span>5–50 次</span>
+					</div>
+					<div class="foot">
+						<span class="best" id="bestFlash">个人最佳：—</span>
+						<span class="go">开始 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></span>
+					</div>
+				</div>
+			</a>
+		</main>
+
+		<footer class="foot-note">
+			<span>成绩只存在本机浏览器，换设备不会同步</span>
+			<span class="dot" aria-hidden="true">·</span>
+			<span>更多玩法陆续加进来</span>
+		</footer>
+	</div>
+
+	<script is:inline>
+		// 各小游戏的个人最佳（与各自 game.js 的 BEST_KEY 保持一致）
+		(function () {
+			var defs = [
+				{
+					id: "bestSniper",
+					key: "aigo-reaction-challenge-best-v5",
+					fmt: function (b) {
+						return typeof b.avg === "number"
+							? "个人最佳：" + b.avg + "ms · 命中 " + b.hits + "/10"
+							: null;
+					},
+				},
+				{
+					id: "bestFlick",
+					key: "aigo-arcade-flick-best-v1",
+					fmt: function (b) {
+						if (!b) return null;
+						// 按靶数分档记录：优先展示标准 12 靶，其次任意已打过的档位
+						var map = b.byTotal || (typeof b.avg === "number" ? { "12": b } : null);
+						if (!map) return null;
+						var rec = map["12"] || map[Object.keys(map)[0]];
+						if (!rec || typeof rec.avg !== "number") return null;
+						return "个人最佳：" + rec.avg + "ms · 命中 " + rec.hits + "/" + (rec.total || 12);
+					},
+				},
+				{
+					id: "bestTrack",
+					key: "aigo-arcade-track-best-v1",
+					fmt: function (b) {
+						return typeof b.acc === "number"
+							? "个人最佳：命中率 " + b.acc + "% · 最长 " + b.streak + "s"
+							: null;
+					},
+				},
+				{
+					id: "bestFlash",
+					key: "aigo-arcade-flash-best-v1",
+					fmt: function (b) {
+						if (!b) return null;
+						// 按次数分档记录：优先展示标准 10 次，其次任意已打过的档位
+						var map = b.byTrials || (typeof b.avg === "number" ? { "6": b } : null);
+						if (!map) return null;
+						var rec = map["10"] || map[Object.keys(map)[0]];
+						if (!rec || typeof rec.avg !== "number") return null;
+						var n = rec.trials || (b.byTrials ? 10 : 6);
+						return "个人最佳：" + rec.avg + "ms · " + n + " 次";
+					},
+				},
+			];
+			defs.forEach(function (d) {
+				var el = document.getElementById(d.id);
+				if (!el) return;
+				try {
+					var raw = localStorage.getItem(d.key);
+					var best = raw ? JSON.parse(raw) : null;
+					var text = best ? d.fmt(best) : null;
+					if (text) {
+						el.textContent = text;
+						el.classList.add("is-set");
+					}
+				} catch (e) {
+					/* 隐私模式下 localStorage 不可用，保持默认文案 */
+				}
+			});
+		})();
+	</script>
+</MainGridLayout>
+
+<style>
+	.arcade-embed {
+		max-width: 1060px;
+		padding-top: 0.2rem;
+		padding-bottom: 1rem;
+	}
+</style>

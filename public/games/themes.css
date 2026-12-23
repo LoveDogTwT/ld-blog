@@ -1,0 +1,1573 @@
+/* ══════════════════════════════════════════════════════════════════
+   反应力小游戏集 · 三套包装主题适配
+   html[data-theme-pack] = default（日系清新）/ kivotos（Kivotos 物语）/ bauhaus（包豪斯）
+   仅覆盖样式与变量；游戏逻辑与画布配色由 theme.js + game.js 协同。
+   ══════════════════════════════════════════════════════════════════ */
+
+@font-face {
+	font-family: "Aigo Outfit";
+	src: url("./fonts/outfit-latin-wght.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Aigo Jost";
+	src: url("./fonts/jost-latin-wght.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Aigo Barlow Condensed";
+	src: url("./fonts/barlow-condensed-700.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Aigo Barlow Condensed";
+	src: url("./fonts/barlow-condensed-800.woff2") format("woff2");
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Aigo Barlow Condensed";
+	src: url("./fonts/barlow-condensed-900.woff2") format("woff2");
+	font-weight: 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* ── 1. 主题令牌 ───────────────────────────────────────────────── */
+html[data-theme-pack="default"] {
+	--g-bg: #f2f8ff;
+	--g-bg-image:
+		radial-gradient(circle at 50% -10%, rgba(170, 210, 255, 0.5), transparent 56%),
+		radial-gradient(circle at 88% 108%, rgba(255, 200, 224, 0.32), transparent 50%),
+		linear-gradient(180deg, #f6fbff 0%, #eef7ff 100%);
+	--g-bg-size: auto;
+	--g-card: rgba(255, 255, 255, 0.86);
+	--g-card-solid: #ffffff;
+	--g-line: #cfe3f7;
+	--g-text: #16325c;
+	--g-muted: #5c7896;
+	--g-dim: #8aa2bd;
+	--g-primary: #4f8ef7;
+	--g-primary-ink: #ffffff;
+	--g-accent-text: #4f8ef7;
+	--g-cyan: #8cc6ff;
+	--g-yellow: #ffd166;
+	--g-blue: #4f8ef7;
+	--g-hit: #22a06b;
+	--g-fail: #e2556b;
+	--g-amber: #d98b17;
+	--g-radius: 16px;
+	--g-radius-sm: 10px;
+	--g-radius-btn: 12px;
+	--g-border: 1px solid #cfe3f7;
+	--g-shadow: 0 12px 30px -20px rgba(60, 110, 190, 0.35);
+	--g-shadow-strong: 0 20px 42px -22px rgba(60, 110, 190, 0.48);
+	--g-btn-bg: #ffffff;
+	--g-btn-ghost-bg: #eef6ff;
+	--g-surface-2: #f4f9ff;
+	--g-overlay: rgba(240, 248, 255, 0.78);
+	--g-stage-bg: #eaf4ff;
+	--g-stage-border: 1px solid #cfe3f7;
+	--g-stage-shadow: 0 18px 40px -22px rgba(60, 110, 190, 0.4);
+	--g-toast-bg: #16325c;
+	--g-toast-text: #ffffff;
+	--g-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--g-display: "Aigo Outfit", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+	--g-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+	--g-title-underline: linear-gradient(90deg, #8cc6ff, #ffd0e4);
+}
+
+html[data-theme-pack="kivotos"] {
+	--g-bg: #eaf4fb;
+	--g-bg-image:
+		linear-gradient(
+			120deg,
+			transparent 16%,
+			rgba(255, 255, 255, 0.55) 16% 32%,
+			transparent 32% 72%,
+			rgba(255, 255, 255, 0.36) 72% 84%,
+			transparent 84%
+		),
+		linear-gradient(rgba(45, 76, 114, 0.05) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(45, 76, 114, 0.05) 1px, transparent 1px),
+		linear-gradient(180deg, #eef7fd 0%, #eaf4fb 55%, #e3f1fa 100%);
+	--g-bg-size: auto, 44px 44px, 44px 44px, auto;
+	--g-card: #ffffff;
+	--g-card-solid: #ffffff;
+	--g-line: #d4e2eb;
+	--g-text: #2d4664;
+	--g-muted: #4c5866;
+	--g-dim: #7b93a8;
+	--g-primary: #72daff;
+	--g-primary-ink: #2d4664;
+	--g-accent-text: #2d4c72;
+	--g-cyan: #72daff;
+	--g-yellow: #ffd340;
+	--g-blue: #35b8ee;
+	--g-navy: #2d4c72;
+	--g-hit: #3fbf8f;
+	--g-fail: #d9534f;
+	--g-amber: #b98400;
+	--g-radius: 6px;
+	--g-radius-sm: 4px;
+	--g-radius-btn: 4px;
+	--g-border: 1px solid #d4e2eb;
+	--g-shadow: 0 3px 5px rgba(45, 76, 114, 0.12);
+	--g-shadow-strong: 0 10px 24px -10px rgba(45, 76, 114, 0.3);
+	--g-btn-bg: #eaf4ff;
+	--g-btn-ghost-bg: #eaf4ff;
+	--g-surface-2: #eef7fd;
+	--g-overlay: rgba(234, 244, 251, 0.76);
+	--g-stage-bg: #f5fbff;
+	--g-stage-border: 1px solid #b7d8eb;
+	--g-stage-shadow: 0 8px 22px -10px rgba(45, 76, 114, 0.28);
+	--g-toast-bg: #2d4c72;
+	--g-toast-text: #ffffff;
+	--g-font: "Aigo Outfit", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+	--g-display: "Aigo Outfit", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+	--g-mono: "Aigo Outfit", ui-monospace, "SF Mono", Consolas, monospace;
+	--g-title-underline: #ffee00;
+}
+
+html[data-theme-pack="bauhaus"] {
+	--g-bg: #f2e9d8;
+	--g-bg-image:
+		linear-gradient(rgba(21, 21, 21, 0.07) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(21, 21, 21, 0.07) 1px, transparent 1px),
+		linear-gradient(180deg, #f6efe1 0%, #efe4d0 100%);
+	--g-bg-size: 52px 52px, 52px 52px, auto;
+	--g-card: #f8f1e3;
+	--g-card-solid: #f8f1e3;
+	--g-line: #151515;
+	--g-text: #151515;
+	--g-muted: #5f574b;
+	--g-dim: #857a69;
+	--g-primary: #d7261e;
+	--g-primary-ink: #fff8ea;
+	--g-accent-text: #d7261e;
+	--g-cyan: #1f4e9a;
+	--g-yellow: #f2b705;
+	--g-blue: #1f4e9a;
+	--g-navy: #151515;
+	--g-hit: #1f4e9a;
+	--g-fail: #d7261e;
+	--g-amber: #b08a00;
+	--g-radius: 0px;
+	--g-radius-sm: 0px;
+	--g-radius-btn: 0px;
+	--g-border: 2px solid #151515;
+	--g-shadow: 5px 5px 0 #151515;
+	--g-shadow-strong: 8px 8px 0 #151515;
+	--g-btn-bg: #f8f1e3;
+	--g-btn-ghost-bg: #f8f1e3;
+	--g-surface-2: #efe4d0;
+	--g-overlay: rgba(242, 233, 216, 0.8);
+	--g-stage-bg: #efe4d0;
+	--g-stage-border: 2px solid #151515;
+	--g-stage-shadow: 8px 8px 0 #151515;
+	--g-toast-bg: #151515;
+	--g-toast-text: #fff8ea;
+	--g-font: "Aigo Jost", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+	--g-display: "Aigo Barlow Condensed", "Aigo Jost", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--g-mono: "Aigo Jost", ui-monospace, "SF Mono", Consolas, monospace;
+	--g-title-underline: #d7261e;
+}
+
+/* 兼容原脚本使用的变量名（仅作用在游戏内容区，避免改到博客导航的 --primary 等） */
+html[data-theme-pack] body.games-standalone,
+html[data-theme-pack] :is(.wrap, .app) {
+	--bg: var(--g-bg);
+	--bg-soft: var(--g-surface-2);
+	--card: var(--g-card);
+	--line: var(--g-line);
+	--text: var(--g-text);
+	--muted: var(--g-muted);
+	--dim: var(--g-dim);
+	--primary: var(--g-primary);
+	--primary-ink: var(--g-primary-ink);
+	--hit: var(--g-hit);
+	--fail: var(--g-fail);
+	--amber: var(--g-amber);
+	--mono: var(--g-mono);
+}
+
+/* ── 2. 基础排版与页面背景 ─────────────────────────────────────── */
+html[data-theme-pack] body.games-standalone {
+	min-height: 100dvh;
+	background-color: var(--g-bg) !important;
+	background-image: var(--g-bg-image) !important;
+	background-size: var(--g-bg-size, auto) !important;
+	color: var(--g-text) !important;
+	font-family: var(--g-font) !important;
+	-webkit-font-smoothing: antialiased;
+}
+
+html[data-theme-pack] :is(.wrap, .app) :is(h1, h2, h3, strong) {
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .brand-text strong,
+html[data-theme-pack] .bar-text strong,
+html[data-theme-pack] .hero h1,
+html[data-theme-pack] .panel-title,
+html[data-theme-pack] .intro h1,
+html[data-theme-pack] .row h2,
+html[data-theme-pack] .grade-meta strong {
+	font-family: var(--g-display);
+}
+
+html[data-theme-pack] .wrap {
+	gap: 26px;
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .brand-text small,
+html[data-theme-pack] .bar-text small,
+html[data-theme-pack] .panel-eyebrow,
+html[data-theme-pack] .eyebrow {
+	font-family: var(--g-mono);
+	letter-spacing: 0.16em;
+}
+
+html[data-theme-pack] :focus-visible {
+	outline: 2px solid var(--g-primary);
+	outline-offset: 3px;
+}
+
+/* 顶栏（索引页 .top / 小游戏 .bar） */
+html[data-theme-pack] .top,
+html[data-theme-pack] .bar {
+	padding: 10px 14px;
+	border: var(--g-border);
+	border-radius: var(--g-radius);
+	background: var(--g-card);
+	color: var(--g-text);
+	box-shadow: var(--g-shadow);
+}
+
+html[data-theme-pack] .mark,
+html[data-theme-pack] .bar-mark {
+	border: 1.5px solid var(--g-primary);
+	background: transparent;
+	box-shadow: 0 0 16px color-mix(in srgb, var(--g-primary) 30%, transparent);
+}
+
+html[data-theme-pack] .mark::before,
+html[data-theme-pack] .mark::after,
+html[data-theme-pack] .bar-mark::before,
+html[data-theme-pack] .bar-mark::after {
+	background: var(--g-primary);
+}
+
+html[data-theme-pack] .brand-text small,
+html[data-theme-pack] .bar-text small {
+	color: var(--g-accent-text);
+}
+
+html[data-theme-pack] .top-link,
+html[data-theme-pack] .bar-back,
+html[data-theme-pack] .icon-btn,
+html[data-theme-pack] #btnExit {
+	border: var(--g-border);
+	border-radius: var(--g-radius-sm);
+	background: var(--g-btn-bg);
+	color: var(--g-muted);
+	transition:
+		background 0.16s ease,
+		border-color 0.16s ease,
+		color 0.16s ease,
+		transform 0.12s ease;
+}
+
+html[data-theme-pack] .top-link:hover,
+html[data-theme-pack] .bar-back:hover,
+html[data-theme-pack] .icon-btn:hover,
+html[data-theme-pack] #btnExit:hover {
+	border-color: var(--g-primary);
+	background: var(--g-btn-ghost-bg);
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .icon-btn[aria-pressed="false"] {
+	color: var(--g-dim);
+	opacity: 0.6;
+}
+
+/* 索引页 Hero */
+html[data-theme-pack] .hero {
+	padding-top: 4px;
+}
+
+html[data-theme-pack] .eyebrow {
+	margin: 0;
+	color: var(--g-accent-text);
+	font-size: 11px;
+	font-weight: 700;
+	opacity: 1;
+}
+
+html[data-theme-pack] .hero h1 {
+	position: relative;
+	margin: 0;
+	color: var(--g-text);
+	font-size: clamp(30px, 5.4vw, 44px);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+}
+
+html[data-theme-pack] .hero h1::after {
+	content: "";
+	display: block;
+	width: 3.4rem;
+	height: 4px;
+	margin-top: 0.55rem;
+	border-radius: 99px;
+	background: var(--g-title-underline);
+}
+
+html[data-theme-pack] .lede,
+html[data-theme-pack] .desc,
+html[data-theme-pack] .panel-desc,
+html[data-theme-pack] .rule-list {
+	color: var(--g-muted);
+}
+
+/* 索引页卡片 */
+html[data-theme-pack] .game-grid {
+	gap: 18px;
+}
+
+html[data-theme-pack] .card {
+	border: var(--g-border);
+	border-radius: var(--g-radius);
+	background: var(--g-card-solid);
+	color: var(--g-text);
+	box-shadow: var(--g-shadow);
+	transition:
+		transform 0.22s ease,
+		border-color 0.22s ease,
+		box-shadow 0.22s ease,
+		background 0.22s ease;
+}
+
+html[data-theme-pack] .card.is-live:hover {
+	border-color: var(--g-primary);
+	box-shadow: var(--g-shadow-strong);
+	transform: translateY(-3px);
+}
+
+html[data-theme-pack] .thumb {
+	border-bottom: var(--g-border);
+	background: var(--g-stage-bg);
+}
+
+html[data-theme-pack] .body {
+	gap: 10px;
+}
+
+html[data-theme-pack] .row h2 {
+	color: var(--g-text);
+	font-size: 19px;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+html[data-theme-pack] .badge {
+	border: 1px solid transparent;
+	border-radius: 999px;
+	font-weight: 700;
+}
+
+html[data-theme-pack] .badge-live {
+	border-color: color-mix(in srgb, var(--g-primary) 45%, transparent);
+	background: color-mix(in srgb, var(--g-primary) 16%, var(--g-card-solid));
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .badge-soon {
+	border-color: var(--g-line);
+	background: var(--g-surface-2);
+	color: var(--g-dim);
+}
+
+html[data-theme-pack] .tags span {
+	border: 1px solid color-mix(in srgb, var(--g-primary) 32%, var(--g-line));
+	border-radius: var(--g-radius-sm);
+	background: var(--g-surface-2);
+	color: var(--g-text);
+	font-weight: 600;
+}
+
+html[data-theme-pack] .foot {
+	border-top: 1px solid color-mix(in srgb, var(--g-line) 80%, transparent);
+	font-family: var(--g-mono);
+}
+
+html[data-theme-pack] .best {
+	color: var(--g-dim);
+}
+
+html[data-theme-pack] .go {
+	color: var(--g-accent-text);
+	font-weight: 700;
+}
+
+html[data-theme-pack] .foot-note {
+	color: var(--g-dim);
+}
+
+/* ── 3. 小游戏舞台、HUD、面板 ──────────────────────────────────── */
+html[data-theme-pack] .stage {
+	border: var(--g-stage-border);
+	border-radius: var(--g-radius);
+	background: var(--g-stage-bg);
+	box-shadow: var(--g-stage-shadow);
+}
+
+html[data-theme-pack] .stage canvas {
+	border-radius: inherit;
+}
+
+/* 小游戏只保留公共外壳的文字层级 */
+html[data-theme-pack] .hud {
+	color: var(--g-text);
+	font-family: var(--g-mono);
+	text-shadow: none;
+}
+
+html[data-theme-pack] .hud-k,
+html[data-theme-pack] .hud-sub,
+html[data-theme-pack] .hud-scene {
+	color: var(--g-muted);
+	text-shadow: none;
+}
+
+html[data-theme-pack] .hud-br i,
+html[data-theme-pack] .pip {
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--g-muted) 28%, transparent);
+}
+
+html[data-theme-pack] .hud-br i.is-hit,
+html[data-theme-pack] .pip.is-hit {
+	background: var(--g-hit);
+	box-shadow: 0 0 8px color-mix(in srgb, var(--g-hit) 60%, transparent);
+}
+
+html[data-theme-pack] .hud-br i.is-miss,
+html[data-theme-pack] .pip.is-miss {
+	background: var(--g-fail);
+}
+
+html[data-theme-pack] .hud-br i.is-fail {
+	background: var(--g-fail);
+}
+
+html[data-theme-pack] .hud-br i.is-cur {
+	box-shadow: 0 0 0 1.5px var(--g-text);
+}
+
+html[data-theme-pack] .progress {
+	background: color-mix(in srgb, var(--g-text) 10%, transparent);
+}
+
+html[data-theme-pack] .progress i {
+	background: linear-gradient(90deg, var(--g-primary), var(--g-hit));
+	box-shadow: none;
+}
+
+html[data-theme-pack] .overlay {
+	background: var(--g-overlay);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+html[data-theme-pack] .panel,
+html[data-theme-pack] .intro {
+	border: var(--g-border);
+	border-radius: var(--g-radius);
+	background: var(--g-card-solid);
+	color: var(--g-text);
+	box-shadow: var(--g-shadow-strong);
+}
+
+html[data-theme-pack] .intro {
+	padding: 20px;
+}
+
+html[data-theme-pack] .panel-eyebrow,
+html[data-theme-pack] .intro .panel-eyebrow {
+	color: var(--g-accent-text);
+	font-weight: 700;
+}
+
+html[data-theme-pack] .panel-title,
+html[data-theme-pack] .intro h1 {
+	color: var(--g-text);
+	font-weight: 800;
+	letter-spacing: -0.03em;
+}
+
+html[data-theme-pack] .rule-list li::before {
+	border-radius: 50%;
+	background: var(--g-primary);
+	opacity: 1;
+}
+
+html[data-theme-pack] .rule-list b,
+html[data-theme-pack] .rules b {
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .rule-list em {
+	color: var(--g-hit);
+}
+
+html[data-theme-pack] .field-label {
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .field-label span {
+	color: var(--g-dim);
+}
+
+/* 分段选择、点位选择 */
+html[data-theme-pack] .segmented,
+html[data-theme-pack] .maps {
+	gap: 8px;
+}
+
+html[data-theme-pack] .segmented button,
+html[data-theme-pack] .maps button,
+html[data-theme-pack] .pack button {
+	border: var(--g-border);
+	border-radius: var(--g-radius-sm);
+	background: var(--g-surface-2);
+	color: var(--g-muted);
+	font-family: var(--g-font);
+	transition:
+		background 0.16s ease,
+		border-color 0.16s ease,
+		color 0.16s ease,
+		transform 0.12s ease;
+}
+
+html[data-theme-pack] .pack {
+	border-bottom: 1px solid var(--g-line);
+}
+
+html[data-theme-pack] .pack button {
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	background: transparent;
+}
+
+html[data-theme-pack] .segmented button:hover,
+html[data-theme-pack] .maps button:hover,
+html[data-theme-pack] .pack button:hover {
+	border-color: var(--g-primary);
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .segmented button[aria-pressed="true"],
+html[data-theme-pack] .maps [aria-pressed="true"],
+html[data-theme-pack] .pack [aria-pressed="true"] {
+	border-color: var(--g-primary);
+	background: var(--g-primary);
+	color: var(--g-primary-ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack] .pack [aria-pressed="true"] {
+	background: transparent;
+	color: var(--g-accent-text);
+	border-bottom-color: var(--g-accent-text);
+}
+
+html[data-theme-pack] .maps i {
+	border-radius: var(--g-radius-sm);
+}
+
+/* 按钮 */
+html[data-theme-pack] .btn {
+	border: var(--g-border);
+	border-radius: var(--g-radius-btn);
+	font-family: var(--g-font);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	transition:
+		transform 167ms cubic-bezier(0.42, 0.34, 0.12, 1),
+		filter 0.16s ease,
+		background 0.16s ease,
+		color 0.16s ease,
+		box-shadow 0.16s ease;
+}
+
+html[data-theme-pack] .btn-primary {
+	border-color: var(--g-primary);
+	background: var(--g-primary);
+	color: var(--g-primary-ink);
+	box-shadow: var(--g-shadow);
+}
+
+html[data-theme-pack] .btn-primary:hover {
+	filter: brightness(1.03);
+}
+
+html[data-theme-pack] .btn-primary:disabled {
+	opacity: 0.55;
+}
+
+html[data-theme-pack] .btn-ghost {
+	border-color: var(--g-line);
+	background: var(--g-btn-ghost-bg);
+	color: var(--g-text);
+	box-shadow: none;
+}
+
+html[data-theme-pack] .btn-ghost:hover {
+	border-color: var(--g-primary);
+	background: var(--g-surface-2);
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .btn:active {
+	transform: scale(0.95);
+	transition-duration: 167ms;
+}
+
+html[data-theme-pack] .panel-foot {
+	color: var(--g-dim);
+	font-family: var(--g-mono);
+}
+
+html[data-theme-pack] .panel-actions {
+	gap: 10px;
+}
+
+/* 结算 */
+html[data-theme-pack] .grade {
+	border: var(--g-border);
+	border-radius: 50%;
+	background: linear-gradient(160deg, var(--g-primary), color-mix(in srgb, var(--g-primary) 72%, var(--g-text)));
+	color: var(--g-primary-ink);
+	box-shadow: none;
+	font-family: var(--g-display);
+}
+
+html[data-theme-pack] .grade[data-rank="S"] {
+	background: linear-gradient(160deg, var(--g-yellow), color-mix(in srgb, var(--g-yellow) 76%, var(--g-text)));
+	color: #2d4c72;
+	box-shadow: none;
+}
+
+html[data-theme-pack] .grade[data-rank="D"] {
+	background: linear-gradient(160deg, var(--g-fail), color-mix(in srgb, var(--g-fail) 74%, var(--g-text)));
+	color: #fff8ea;
+	box-shadow: none;
+}
+
+html[data-theme-pack] .grade[data-rank="—"] {
+	background: var(--g-surface-2);
+	color: var(--g-muted);
+	box-shadow: none;
+}
+
+html[data-theme-pack] .grade-meta strong {
+	color: var(--g-text);
+	font-weight: 800;
+}
+
+html[data-theme-pack] .grade-meta small {
+	color: var(--g-muted);
+}
+
+html[data-theme-pack] .stat {
+	border: var(--g-border);
+	border-radius: var(--g-radius-sm);
+	background: var(--g-surface-2);
+}
+
+html[data-theme-pack] .stat span {
+	color: var(--g-dim);
+}
+
+html[data-theme-pack] .stat b {
+	color: var(--g-text);
+	font-family: var(--g-mono);
+}
+
+html[data-theme-pack] .trial-strip span,
+html[data-theme-pack] .round-strip i {
+	border: 1px solid var(--g-line);
+	border-radius: var(--g-radius-sm);
+	background: var(--g-surface-2);
+	color: var(--g-muted);
+	font-family: var(--g-mono);
+}
+
+html[data-theme-pack] .trial-strip span.is-best,
+html[data-theme-pack] .round-strip i.is-hit {
+	border-color: var(--g-hit);
+	background: color-mix(in srgb, var(--g-hit) 14%, var(--g-card-solid));
+	color: var(--g-hit);
+	box-shadow: none;
+}
+
+html[data-theme-pack] .trial-strip span.is-bad,
+html[data-theme-pack] .round-strip i.is-fail {
+	border-color: var(--g-fail);
+	background: color-mix(in srgb, var(--g-fail) 12%, var(--g-card-solid));
+	color: var(--g-fail);
+	box-shadow: none;
+}
+
+html[data-theme-pack] .tips {
+	color: var(--g-dim);
+}
+
+html[data-theme-pack] .tips b {
+	color: var(--g-hit);
+}
+
+html[data-theme-pack] .toast {
+	border: var(--g-border);
+	border-radius: var(--g-radius-sm);
+	background: var(--g-toast-bg);
+	color: var(--g-toast-text);
+	box-shadow: var(--g-shadow);
+}
+
+/* ── 4. 架狙挑战：准镜、结果条与选点面板 ─────────────────────── */
+html[data-theme-pack] .app:not(.setup) .stage,
+html[data-theme-pack] .setup .stage {
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+html[data-theme-pack] .view {
+	border: 3px solid var(--g-line);
+	box-shadow: var(--g-stage-shadow);
+}
+
+html[data-theme-pack] .scope-ring {
+	box-shadow:
+		inset 0 0 8px 2px rgba(0, 0, 0, 0.35),
+		inset 0 0 calc(var(--stage) * 0.085) rgba(212, 226, 235, 0.35);
+	background: radial-gradient(circle closest-side, transparent 76%, rgba(255, 255, 255, 0.08) 91%, rgba(255, 255, 255, 0.24) 100%);
+}
+
+html[data-theme-pack] .reticle::before,
+html[data-theme-pack] .reticle::after {
+	background: var(--g-text);
+	opacity: 0.75;
+}
+
+html[data-theme-pack] .result {
+	border: var(--g-border);
+	border-radius: var(--g-radius-sm);
+	background: color-mix(in srgb, var(--g-card-solid) 88%, transparent);
+	color: var(--g-text);
+	text-shadow: none;
+}
+
+html[data-theme-pack] .result-main,
+html[data-theme-pack] .result-sub {
+	color: var(--g-text);
+}
+
+html[data-theme-pack] .result-unit {
+	opacity: 0.68;
+}
+
+html[data-theme-pack] .result[data-tone="hit"] .result-main {
+	color: var(--g-hit);
+}
+
+html[data-theme-pack] .result[data-tone="fail"] .result-main {
+	color: var(--g-fail);
+}
+
+html[data-theme-pack] .window-bar {
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--g-text) 14%, transparent);
+}
+
+html[data-theme-pack] .window-zone {
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--g-hit) 42%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-hit) 55%, transparent);
+}
+
+html[data-theme-pack] .window-mark {
+	border-radius: 1px;
+	background: var(--g-text);
+	box-shadow: none;
+}
+
+html[data-theme-pack] .return {
+	color: var(--g-muted);
+}
+
+html[data-theme-pack] .return:hover,
+html[data-theme-pack] #btnExit:hover {
+	color: var(--g-accent-text);
+}
+
+html[data-theme-pack] .app:fullscreen {
+	background: var(--g-bg);
+	background-image: var(--g-bg-image);
+	background-size: var(--g-bg-size, auto);
+}
+
+/* 索引页缩略图（内联 SVG）随主题换色 */
+html[data-theme-pack="default"] .thumb svg rect[fill="#0f131d"],
+html[data-theme-pack="default"] .thumb svg rect[fill="#0b0e18"] {
+	fill: #eef7ff;
+}
+html[data-theme-pack="default"] .thumb svg [fill="#9fb4ff"] {
+	fill: #4f8ef7;
+}
+html[data-theme-pack="default"] .thumb svg [fill="#2b3242"] {
+	fill: #cfe3f7;
+}
+html[data-theme-pack="default"] .thumb svg [stroke="#9fb4ff"] {
+	stroke: #4f8ef7;
+}
+html[data-theme-pack="default"] .thumb svg [stroke="#0f131d"] {
+	stroke: #ffffff;
+}
+html[data-theme-pack="kivotos"] .thumb svg rect[fill="#0f131d"],
+html[data-theme-pack="kivotos"] .thumb svg rect[fill="#0b0e18"] {
+	fill: #eaf4fb;
+}
+html[data-theme-pack="kivotos"] .thumb svg [fill="#9fb4ff"] {
+	fill: #72daff;
+}
+html[data-theme-pack="kivotos"] .thumb svg [fill="#2b3242"] {
+	fill: #b7e0f6;
+}
+html[data-theme-pack="kivotos"] .thumb svg [stroke="#9fb4ff"] {
+	stroke: #35b8ee;
+}
+html[data-theme-pack="kivotos"] .thumb svg [stroke="#0f131d"] {
+	stroke: #2d4664;
+}
+html[data-theme-pack="bauhaus"] .thumb svg rect[fill="#0f131d"],
+html[data-theme-pack="bauhaus"] .thumb svg rect[fill="#0b0e18"] {
+	fill: #f2e9d8;
+}
+html[data-theme-pack="bauhaus"] .thumb svg [fill="#9fb4ff"] {
+	fill: #d7261e;
+}
+html[data-theme-pack="bauhaus"] .thumb svg [fill="#2b3242"] {
+	fill: #1f4e9a;
+}
+html[data-theme-pack="bauhaus"] .thumb svg [stroke="#9fb4ff"] {
+	stroke: #d7261e;
+}
+html[data-theme-pack="bauhaus"] .thumb svg [stroke="#0f131d"] {
+	stroke: #fff8ea;
+}
+html[data-theme-pack] .thumb svg path[stroke="#ffffff"] {
+	stroke: color-mix(in srgb, var(--g-text) 10%, transparent);
+}
+
+/* ── 5. 日系清新：柔和蓝白 ─────────────────────────────────────── */
+html[data-theme-pack="default"] .top,
+html[data-theme-pack="default"] .bar,
+html[data-theme-pack="default"] .card,
+html[data-theme-pack="default"] .panel,
+html[data-theme-pack="default"] .intro {
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+
+html[data-theme-pack="default"] .card.is-live:hover {
+	background: #ffffff;
+}
+
+html[data-theme-pack="default"] .stage {
+	background: #eaf4ff;
+}
+
+html[data-theme-pack="default"] .grade[data-rank="S"] {
+	color: #3a2a00;
+}
+
+html[data-theme-pack="default"] .overlay {
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+
+/* ── 6. Kivotos 物语：藏青 / 青蓝 / 黄，正立文字 + 斜切背景 ─────── */
+html[data-theme-pack="kivotos"] .top,
+html[data-theme-pack="kivotos"] .bar {
+	position: relative;
+	border-radius: 4px;
+	background:
+		linear-gradient(
+			115deg,
+			rgba(114, 218, 255, 0.22) 0 96px,
+			transparent 96px 138px,
+			rgba(114, 218, 255, 0.11) 138px 180px,
+			transparent 180px
+		),
+		#ffffff;
+	box-shadow: 0 3px 8px rgba(45, 76, 114, 0.1);
+}
+
+html[data-theme-pack="kivotos"] .mark,
+html[data-theme-pack="kivotos"] .bar-mark {
+	border: 2px solid var(--g-cyan);
+	background: #ffffff;
+	box-shadow: 0 0 0 3px rgba(114, 218, 255, 0.24);
+}
+
+html[data-theme-pack="kivotos"] .mark::before,
+html[data-theme-pack="kivotos"] .mark::after,
+html[data-theme-pack="kivotos"] .bar-mark::before,
+html[data-theme-pack="kivotos"] .bar-mark::after {
+	background: var(--g-navy);
+}
+
+html[data-theme-pack="kivotos"] .eyebrow {
+	position: relative;
+	display: inline-block;
+	align-self: flex-start;
+	width: fit-content;
+	z-index: 0;
+	isolation: isolate;
+	display: inline-block;
+	padding: 0.35rem 1.2rem 0.35rem 0.85rem;
+	margin-left: 0.25rem;
+	color: #ffffff;
+}
+
+html[data-theme-pack="kivotos"] .eyebrow::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-left: 5px solid var(--g-cyan);
+	border-radius: 2px;
+	background: var(--g-navy);
+	transform: skewX(-30deg);
+}
+
+html[data-theme-pack="kivotos"] .hero h1::after {
+	width: 62%;
+	max-width: 320px;
+	height: 4px;
+	border-radius: 1px;
+	background: #ffee00;
+	opacity: 0.94;
+}
+
+html[data-theme-pack="kivotos"] .card {
+	border-left: 8px solid var(--g-cyan);
+	border-radius: 6px;
+	background:
+		linear-gradient(45deg, #d8f0ff 0 16px, transparent 16px) left bottom / 22px 22px no-repeat,
+		#ffffff;
+	box-shadow: 0 3px 5px rgba(45, 76, 114, 0.12);
+}
+
+html[data-theme-pack="kivotos"] .card.is-live:hover {
+	border-color: #b7e0f6;
+	border-left-color: var(--g-cyan);
+	box-shadow: 0 8px 18px -6px rgba(45, 76, 114, 0.25);
+	transform: translateY(-2px);
+}
+
+html[data-theme-pack="kivotos"] .thumb {
+	border-bottom: 1px solid var(--g-line);
+	background: var(--g-pale, #eaf4ff);
+}
+
+html[data-theme-pack="kivotos"] .badge,
+html[data-theme-pack="kivotos"] .tags span {
+	border: 0;
+	border-radius: 2px;
+}
+
+html[data-theme-pack="kivotos"] .badge-live {
+	background: var(--g-cyan);
+	color: var(--g-navy);
+}
+
+html[data-theme-pack="kivotos"] .badge-soon {
+	background: #eaf4ff;
+	color: var(--g-muted);
+}
+
+html[data-theme-pack="kivotos"] .tags span {
+	background: #eaf4ff;
+	color: var(--g-navy);
+}
+
+html[data-theme-pack="kivotos"] .segmented button[aria-pressed="true"],
+html[data-theme-pack="kivotos"] .maps [aria-pressed="true"] {
+	border-color: var(--g-cyan);
+	background: var(--g-cyan);
+	color: var(--g-navy);
+	box-shadow: 0 3px 5px rgba(45, 76, 114, 0.16);
+}
+
+html[data-theme-pack="kivotos"] .panel,
+html[data-theme-pack="kivotos"] .intro {
+	border-left: 8px solid var(--g-cyan);
+	border-radius: 6px;
+	background:
+		linear-gradient(45deg, #d8f0ff 0 16px, transparent 16px) left bottom / 22px 22px no-repeat,
+		#ffffff;
+	box-shadow: 0 8px 22px -10px rgba(45, 76, 114, 0.3);
+}
+
+html[data-theme-pack="kivotos"] .overlay {
+	background: rgba(234, 244, 251, 0.78);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+html[data-theme-pack="kivotos"] .btn {
+	position: relative;
+	z-index: 0;
+	isolation: isolate;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--g-navy);
+}
+
+html[data-theme-pack="kivotos"] .btn::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: 4px;
+	background: var(--btn-fill, var(--g-cyan));
+	box-shadow: 0 3px 5px rgba(45, 76, 114, 0.18);
+	transform: skewX(-10deg);
+}
+
+html[data-theme-pack="kivotos"] .btn::after {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	z-index: -1;
+	border-radius: 3px;
+	background: linear-gradient(
+		120deg,
+		transparent 56%,
+		rgba(255, 255, 255, 0.28) 56% 75%,
+		transparent 75%
+	);
+	transform: skewX(-10deg);
+	pointer-events: none;
+}
+
+html[data-theme-pack="kivotos"] .btn-primary {
+	--btn-fill: var(--g-cyan);
+	border-color: transparent;
+	background: transparent;
+	color: var(--g-navy);
+	box-shadow: none;
+}
+
+html[data-theme-pack="kivotos"] .btn-ghost {
+	--btn-fill: #eaf4ff;
+	border-color: transparent;
+	background: transparent;
+	color: var(--g-navy);
+	box-shadow: none;
+}
+
+html[data-theme-pack="kivotos"] .btn:active {
+	transform: scale(0.95);
+}
+
+html[data-theme-pack="kivotos"] .stage {
+	border: 1px solid #b7d8eb;
+	border-radius: 6px;
+	background: #f5fbff;
+	box-shadow: 0 8px 22px -10px rgba(45, 76, 114, 0.28);
+}
+
+html[data-theme-pack="kivotos"] .view {
+	border: 3px solid #ffffff;
+	outline: 2px solid var(--g-cyan);
+	outline-offset: 0;
+	box-shadow: 0 10px 24px -12px rgba(45, 76, 114, 0.36);
+}
+
+html[data-theme-pack="kivotos"] .hud-br i,
+html[data-theme-pack="kivotos"] .pip {
+	border-radius: 1px;
+}
+
+html[data-theme-pack="kivotos"] .grade {
+	border-radius: 6px;
+	background: var(--g-navy);
+	color: #ffffff;
+}
+
+html[data-theme-pack="kivotos"] .grade[data-rank="S"] {
+	background: var(--g-yellow);
+	color: #2d4c72;
+}
+
+html[data-theme-pack="kivotos"] .grade[data-rank="D"] {
+	background: #d9534f;
+	color: #ffffff;
+}
+
+html[data-theme-pack="kivotos"] .stat,
+html[data-theme-pack="kivotos"] .trial-strip span,
+html[data-theme-pack="kivotos"] .round-strip i,
+html[data-theme-pack="kivotos"] .segmented button,
+html[data-theme-pack="kivotos"] .maps button {
+	border-radius: 4px;
+	background: #f1f9ff;
+}
+
+html[data-theme-pack="kivotos"] .toast {
+	border: 0;
+	border-left: 5px solid var(--g-cyan);
+	border-radius: 2px;
+	background: var(--g-navy);
+}
+
+html[data-theme-pack="kivotos"] .stage {
+	border-radius: 6px;
+}
+
+/* ── 7. 包豪斯：米白纸张 + 墨黑粗线 + 红黄蓝 ─────────────────── */
+html[data-theme-pack="bauhaus"] .top,
+html[data-theme-pack="bauhaus"] .bar {
+	border-radius: 0;
+	background: var(--g-card-solid);
+	box-shadow: 5px 5px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .mark,
+html[data-theme-pack="bauhaus"] .bar-mark {
+	border: 3px solid #151515;
+	background: var(--g-yellow);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .mark::before,
+html[data-theme-pack="bauhaus"] .mark::after,
+html[data-theme-pack="bauhaus"] .bar-mark::before,
+html[data-theme-pack="bauhaus"] .bar-mark::after {
+	background: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .brand-text strong,
+html[data-theme-pack="bauhaus"] .bar-text strong,
+html[data-theme-pack="bauhaus"] .hero h1,
+html[data-theme-pack="bauhaus"] .panel-title,
+html[data-theme-pack="bauhaus"] .intro h1,
+html[data-theme-pack="bauhaus"] .row h2 {
+	font-weight: 900;
+	letter-spacing: 0.005em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .eyebrow {
+	color: var(--g-primary);
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 800;
+	letter-spacing: 0.24em;
+}
+
+html[data-theme-pack="bauhaus"] .hero h1 {
+	font-size: clamp(34px, 6.4vw, 54px);
+	line-height: 0.95;
+}
+
+html[data-theme-pack="bauhaus"] .hero h1::after {
+	width: 4.5rem;
+	height: 8px;
+	margin-top: 0.6rem;
+	border-radius: 0;
+	background: var(--g-primary);
+}
+
+html[data-theme-pack="bauhaus"] .card {
+	border: 2px solid #151515;
+	border-radius: 0;
+	background: var(--g-card-solid);
+	box-shadow: 5px 5px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .card.is-live:hover {
+	border-color: #151515;
+	background: var(--g-card-solid);
+	box-shadow: 8px 8px 0 #151515;
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .thumb {
+	border-bottom: 2px solid #151515;
+	background: var(--g-stage-bg);
+}
+
+html[data-theme-pack="bauhaus"] .row h2 {
+	font-size: 22px;
+	line-height: 1;
+}
+
+html[data-theme-pack="bauhaus"] .badge {
+	border: 1.5px solid #151515;
+	border-radius: 0;
+	background: var(--g-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .badge-soon {
+	background: var(--g-card-solid);
+	color: var(--g-muted);
+}
+
+html[data-theme-pack="bauhaus"] .tags span {
+	border: 1.5px solid #151515;
+	border-radius: 0;
+	background: var(--g-card-solid);
+	color: #151515;
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .foot {
+	border-top: 2px solid #151515;
+}
+
+html[data-theme-pack="bauhaus"] .go {
+	color: var(--g-primary);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .top-link,
+html[data-theme-pack="bauhaus"] .bar-back,
+html[data-theme-pack="bauhaus"] .icon-btn,
+html[data-theme-pack="bauhaus"] #btnExit {
+	border: 2px solid #151515;
+	border-radius: 0;
+	background: var(--g-card-solid);
+	color: #151515;
+	box-shadow: 3px 3px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .top-link:hover,
+html[data-theme-pack="bauhaus"] .bar-back:hover,
+html[data-theme-pack="bauhaus"] .icon-btn:hover,
+html[data-theme-pack="bauhaus"] #btnExit:hover {
+	border-color: #151515;
+	background: var(--g-yellow);
+	color: #151515;
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .panel,
+html[data-theme-pack="bauhaus"] .intro {
+	border: 2px solid #151515;
+	border-radius: 0;
+	background: var(--g-card-solid);
+	box-shadow: 8px 8px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .panel-eyebrow {
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 800;
+	letter-spacing: 0.26em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .rule-list li::before {
+	border-radius: 0;
+	background: var(--g-primary);
+}
+
+html[data-theme-pack="bauhaus"] .segmented button,
+html[data-theme-pack="bauhaus"] .maps button {
+	border: 2px solid #151515;
+	border-radius: 0;
+	background: var(--g-surface-2);
+	color: #151515;
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .segmented button span {
+	font-family: "Aigo Jost", var(--g-font);
+}
+
+html[data-theme-pack="bauhaus"] .segmented button:hover,
+html[data-theme-pack="bauhaus"] .maps button:hover {
+	border-color: #151515;
+	background: var(--g-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .segmented button[aria-pressed="true"],
+html[data-theme-pack="bauhaus"] .maps [aria-pressed="true"] {
+	border-color: #151515;
+	background: var(--g-primary);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .pack [aria-pressed="true"] {
+	color: var(--g-primary);
+	border-bottom-color: var(--g-primary);
+}
+
+html[data-theme-pack="bauhaus"] .btn {
+	border: 2px solid #151515;
+	border-radius: 0;
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	box-shadow: 4px 4px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .btn-primary {
+	border-color: #151515;
+	background: var(--g-primary);
+	color: #fff8ea;
+	box-shadow: 4px 4px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .btn-ghost {
+	border-color: #151515;
+	background: var(--g-card-solid);
+	color: #151515;
+	box-shadow: 4px 4px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .btn:hover {
+	filter: none;
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .btn-ghost:hover {
+	border-color: #151515;
+	background: var(--g-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .btn:active {
+	transform: translate(2px, 2px);
+	box-shadow: 2px 2px 0 #151515;
+	transition-duration: 90ms;
+}
+
+html[data-theme-pack="bauhaus"] .stage {
+	border: 3px solid #151515;
+	border-radius: 0;
+	background: var(--g-stage-bg);
+	box-shadow: 8px 8px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .stage canvas {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .view {
+	border: 4px solid #151515;
+	box-shadow: 8px 8px 0 #151515;
+}
+
+html[data-theme-pack="bauhaus"] .overlay {
+	background: rgba(242, 233, 216, 0.82);
+	-webkit-backdrop-filter: blur(5px);
+	backdrop-filter: blur(5px);
+}
+
+html[data-theme-pack="bauhaus"] .hud {
+	color: #151515;
+	font-family: "Aigo Jost", var(--g-font);
+	font-weight: 700;
+	letter-spacing: 0.08em;
+}
+
+html[data-theme-pack="bauhaus"] .hud-k,
+html[data-theme-pack="bauhaus"] .hud-scene {
+	color: #5f574b;
+}
+
+html[data-theme-pack="bauhaus"] .hud-br i,
+html[data-theme-pack="bauhaus"] .pip {
+	border: 1px solid #151515;
+	border-radius: 0;
+	background: #f8f1e3;
+}
+
+html[data-theme-pack="bauhaus"] .hud-br i.is-hit,
+html[data-theme-pack="bauhaus"] .pip.is-hit {
+	background: var(--g-blue);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .hud-br i.is-miss,
+html[data-theme-pack="bauhaus"] .pip.is-miss {
+	background: var(--g-primary);
+}
+
+html[data-theme-pack="bauhaus"] .progress {
+	height: 5px;
+	border-bottom: 2px solid #151515;
+	background: #f8f1e3;
+}
+
+html[data-theme-pack="bauhaus"] .progress i {
+	background: var(--g-primary);
+}
+
+html[data-theme-pack="bauhaus"] .grade {
+	border: 2px solid #151515;
+	border-radius: 0;
+	background: var(--g-yellow);
+	color: #151515;
+	box-shadow: 4px 4px 0 #151515;
+	font-family: "Aigo Barlow Condensed", var(--g-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .grade[data-rank="S"] {
+	background: var(--g-primary);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .grade[data-rank="D"] {
+	background: var(--g-blue);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .grade[data-rank="—"] {
+	background: var(--g-surface-2);
+	color: #5f574b;
+}
+
+html[data-theme-pack="bauhaus"] .stat,
+html[data-theme-pack="bauhaus"] .trial-strip span,
+html[data-theme-pack="bauhaus"] .round-strip i {
+	border: 1.5px solid #151515;
+	border-radius: 0;
+	background: var(--g-surface-2);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .stat b {
+	font-family: "Aigo Barlow Condensed", var(--g-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .trial-strip span.is-best,
+html[data-theme-pack="bauhaus"] .round-strip i.is-hit {
+	border-color: #151515;
+	background: #dbe8ff;
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .trial-strip span.is-bad,
+html[data-theme-pack="bauhaus"] .round-strip i.is-fail {
+	border-color: #151515;
+	background: #fbd9d5;
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .toast {
+	border: 2px solid #f2e9d8;
+	border-radius: 0;
+	background: #151515;
+	color: #fff8ea;
+	box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme-pack="bauhaus"] .result {
+	border: 2px solid #151515;
+	border-radius: 0;
+	background: rgba(248, 241, 227, 0.94);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .window-bar {
+	border: 1.5px solid #151515;
+	border-radius: 0;
+	background: #f8f1e3;
+}
+
+html[data-theme-pack="bauhaus"] .window-zone {
+	border-radius: 0;
+	background: rgba(31, 78, 154, 0.4);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .window-mark {
+	border-radius: 0;
+	background: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .reticle::before,
+html[data-theme-pack="bauhaus"] .reticle::after {
+	background: #151515;
+	opacity: 0.9;
+}
+
+html[data-theme-pack="bauhaus"] .scope-ring {
+	background: radial-gradient(circle closest-side, transparent 76%, rgba(21, 21, 21, 0.08) 91%, rgba(21, 21, 21, 0.24) 100%);
+	box-shadow:
+		inset 0 0 8px 2px rgba(21, 21, 21, 0.35),
+		inset 0 0 calc(var(--stage) * 0.085) rgba(21, 21, 21, 0.4);
+}
+
+/* ── 8. 窄屏与减少动态效果 ────────────────────────────────────── */
+@media (max-width: 700px) {
+	html[data-theme-pack] .wrap {
+		gap: 22px;
+	}
+
+	html[data-theme-pack] .top,
+	html[data-theme-pack] .bar {
+		padding: 9px 11px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme-pack] .card,
+	html[data-theme-pack] .btn,
+	html[data-theme-pack] .top-link,
+	html[data-theme-pack] .bar-back,
+	html[data-theme-pack] .icon-btn,
+	html[data-theme-pack] .thumb svg {
+		transition: none !important;
+	}
+
+	html[data-theme-pack] .card.is-live:hover,
+	html[data-theme-pack] .btn:hover {
+		transform: none;
+	}
+}

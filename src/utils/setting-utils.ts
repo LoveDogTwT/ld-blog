@@ -3,6 +3,43 @@ import { DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "@constants/constants";
 import { fullscreenWallpaperConfig, sakuraConfig, siteConfig } from "@/config";
 import type { LIGHT_DARK_MODE, WALLPAPER_MODE } from "@/types/config";
 
+export type ThemePack = "default" | "kivotos" | "bauhaus";
+
+const THEME_PACK_STORAGE_KEY = "themePack";
+
+export function normalizeThemePack(value: string | null | undefined): ThemePack {
+	return value === "kivotos" || value === "bauhaus" ? value : "default";
+}
+
+export function getStoredThemePack(): ThemePack {
+	try {
+		return normalizeThemePack(localStorage.getItem(THEME_PACK_STORAGE_KEY));
+	} catch {
+		return "default";
+	}
+}
+
+export function applyThemePack(pack: ThemePack): void {
+	const normalized = normalizeThemePack(pack);
+	const root = document.documentElement;
+	root.setAttribute("data-theme-pack", normalized);
+	root.classList.toggle("theme-pack-kivotos", normalized === "kivotos");
+	root.classList.toggle("theme-pack-bauhaus", normalized === "bauhaus");
+}
+
+export function setThemePack(pack: ThemePack): void {
+	const normalized = normalizeThemePack(pack);
+	try {
+		localStorage.setItem(THEME_PACK_STORAGE_KEY, normalized);
+	} catch {
+		// 隐私模式下仍允许本次会话切换
+	}
+	applyThemePack(normalized);
+	window.dispatchEvent(
+		new CustomEvent("theme-pack-change", { detail: { pack: normalized } }),
+	);
+}
+
 export function getDefaultHue(): number {
 	const fallback = "250";
 	const configCarrier = document.getElementById("config-carrier");

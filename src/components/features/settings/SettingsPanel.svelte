@@ -23,6 +23,7 @@ import {
 	getStoredOverlayCardOpacity,
 	getStoredOverlayOpacity,
 	getStoredSakuraEnabled,
+	getStoredThemePack,
 	getStoredUltrawidePostLayout,
 	getStoredWallpaperMode,
 	getStoredWavesEnabled,
@@ -32,9 +33,11 @@ import {
 	setOverlayCardOpacity,
 	setOverlayOpacity,
 	setSakuraEnabled,
+	setThemePack,
 	setUltrawidePostLayout,
 	setWallpaperMode,
 	setWavesEnabled,
+	type ThemePack,
 } from "@utils/setting-utils";
 import { onMount } from "svelte";
 import { fullscreenWallpaperConfig, sakuraConfig, siteConfig } from "@/config";
@@ -98,7 +101,8 @@ const isWallpaperModeSwitchable = $derived(
 );
 
 const hasAnyContent = $derived(
-	showThemeColor ||
+	true ||
+		showThemeColor ||
 		isWallpaperModeSwitchable ||
 		allowLayoutSwitch ||
 		hasOverlaySettings ||
@@ -106,6 +110,35 @@ const hasAnyContent = $derived(
 		isSakuraSwitchable ||
 		isUltrawidePostLayoutSwitchable,
 );
+
+const themePackOptions: {
+	id: ThemePack;
+	name: string;
+	hint: string;
+}[] = [
+	{
+		id: "default",
+		name: i18n(I18nKey.themePackDefault),
+		hint: i18n(I18nKey.themePackDefaultHint),
+	},
+	{
+		id: "kivotos",
+		name: i18n(I18nKey.themePackKivotos),
+		hint: i18n(I18nKey.themePackKivotosHint),
+	},
+	{
+		id: "bauhaus",
+		name: i18n(I18nKey.themePackBauhaus),
+		hint: i18n(I18nKey.themePackBauhausHint),
+	},
+];
+
+let themePack = $state<ThemePack>("default");
+
+function selectThemePack(pack: ThemePack) {
+	themePack = pack;
+	setThemePack(pack);
+}
 
 let hue = $state(getHue());
 const defaultHue = getDefaultHue();
@@ -254,6 +287,7 @@ function checkMobile() {
 }
 
 onMount(() => {
+	themePack = getStoredThemePack();
 	wallpaperMode = getStoredWallpaperMode();
 	overlayOpacity = getStoredOverlayOpacity();
 	overlayBlur = getStoredOverlayBlur();
@@ -317,6 +351,38 @@ $effect(() => {
 	class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-4 py-2"
 	class:list={[className]}
 >
+	<div class="mt-2 mb-2">
+		<div
+			class="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative ml-3 mb-2
+			before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
+			before:absolute before:-left-3 before:top-1/2 before:-translate-y-1/2"
+		>
+			{i18n(I18nKey.settingsThemePack)}
+		</div>
+		<div class="pack-picker" role="group" aria-label={i18n(I18nKey.settingsThemePack)}>
+			{#each themePackOptions as option (option.id)}
+				<button
+					type="button"
+					class="pack-option"
+					class:is-active={themePack === option.id}
+					aria-pressed={themePack === option.id}
+					onclick={() => selectThemePack(option.id)}
+				>
+					<span class="pack-swatch pack-swatch-{option.id}" aria-hidden="true">
+						<i></i><i></i><i></i>
+					</span>
+					<span class="pack-text">
+						<strong>{option.name}</strong>
+						<small>{option.hint}</small>
+					</span>
+					{#if themePack === option.id}
+						<Icon icon="material-symbols:check-circle" class="pack-check" />
+					{/if}
+				</button>
+			{/each}
+		</div>
+	</div>
+
 	{#if showThemeColor}
 		<div class="mt-2 mb-2">
 			<div class="flex flex-row gap-2 mb-2 items-center justify-between">
@@ -692,6 +758,176 @@ $effect(() => {
 {/if}
 
 <style>
+	.pack-picker {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.pack-option {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		width: 100%;
+		padding: 0.45rem 0.55rem;
+		border: 1.5px solid transparent;
+		border-radius: 0.5rem;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		text-align: left;
+		cursor: pointer;
+		transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+	}
+
+	.pack-option:hover {
+		background: var(--btn-regular-bg-hover);
+		transform: translateX(1px);
+	}
+
+	.pack-option.is-active {
+		border-color: var(--primary);
+		background: var(--btn-regular-bg-hover);
+	}
+
+	.pack-swatch {
+		position: relative;
+		flex: none;
+		width: 2.7rem;
+		height: 1.9rem;
+		overflow: hidden;
+		border: 1px solid rgba(0, 0, 0, 0.08);
+		border-radius: 0.32rem;
+	}
+
+	.pack-swatch i {
+		position: absolute;
+		display: block;
+	}
+
+	.pack-swatch-default {
+		background: linear-gradient(135deg, #d9efff, #ffffff 52%, #ffe2ef);
+	}
+
+	.pack-swatch-default i:nth-child(1) {
+		top: 0.3rem;
+		left: 0.35rem;
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 50%;
+		background: #6fb6ff;
+		box-shadow: 0 0.1rem 0.35rem rgba(56, 119, 214, 0.35);
+	}
+
+	.pack-swatch-default i:nth-child(2) {
+		right: 0.3rem;
+		bottom: 0.3rem;
+		width: 1rem;
+		height: 0.3rem;
+		border-radius: 99px;
+		background: #ff9ec4;
+	}
+
+	.pack-swatch-default i:nth-child(3) {
+		right: 0.35rem;
+		top: 0.28rem;
+		width: 0.32rem;
+		height: 0.32rem;
+		border-radius: 50%;
+		background: #ffd166;
+	}
+
+	.pack-swatch-kivotos {
+		background: #eaf6ff;
+	}
+
+	.pack-swatch-kivotos i:nth-child(1) {
+		top: -22%;
+		left: -8%;
+		width: 58%;
+		height: 144%;
+		background: #1e9bf0;
+		transform: skewX(-18deg);
+	}
+
+	.pack-swatch-kivotos i:nth-child(2) {
+		right: 0.28rem;
+		top: 0.26rem;
+		width: 0.42rem;
+		height: 0.42rem;
+		background: #ffc93c;
+		transform: skewX(-12deg);
+	}
+
+	.pack-swatch-kivotos i:nth-child(3) {
+		right: 0.36rem;
+		bottom: 0.28rem;
+		width: 0.9rem;
+		height: 0.3rem;
+		border-radius: 99px;
+		background: #ff6b9e;
+		transform: skewX(-18deg);
+	}
+
+	.pack-swatch-bauhaus {
+		background: #f2e9d8;
+	}
+
+	.pack-swatch-bauhaus i:nth-child(1) {
+		top: 0.18rem;
+		left: 0.26rem;
+		width: 0.86rem;
+		height: 0.86rem;
+		border-radius: 50%;
+		background: #d7261e;
+	}
+
+	.pack-swatch-bauhaus i:nth-child(2) {
+		top: 0.24rem;
+		right: 0.24rem;
+		width: 0.72rem;
+		height: 0.9rem;
+		background: #1f4e9a;
+	}
+
+	.pack-swatch-bauhaus i:nth-child(3) {
+		left: 0.3rem;
+		bottom: 0.2rem;
+		width: 0;
+		height: 0;
+		border-left: 0.42rem solid transparent;
+		border-right: 0.42rem solid transparent;
+		border-bottom: 0.62rem solid #f2b705;
+	}
+
+	.pack-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.08rem;
+		min-width: 0;
+	}
+
+	.pack-text strong {
+		font-size: 0.82rem;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+
+	.pack-text small {
+		overflow: hidden;
+		color: var(--content-meta);
+		font-size: 0.64rem;
+		line-height: 1.3;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pack-check {
+		flex: none;
+		color: var(--primary);
+		font-size: 1rem;
+	}
+
 	#display-setting input[type="range"] {
 		-webkit-appearance: none;
 		appearance: none;

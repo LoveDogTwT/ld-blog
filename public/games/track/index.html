@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>追踪跟枪 · 反应力小游戏集</title>
+		<meta
+			name="description"
+			content="追踪跟枪：目标不紧不慢地变向，准星要一直黏在它身上。20 秒，看你贴得住多久。"
+		/>
+		<meta name="theme-color" content="#0b0e18" />
+		<script src="../theme.js"></script>
+		<link rel="stylesheet" href="../common.css" />
+		<link rel="stylesheet" href="./style.css" />
+		<link rel="stylesheet" href="../themes.css" />
+	</head>
+	<body class="games-standalone">
+		<div class="app">
+			<header class="bar">
+				<div class="bar-title">
+					<a class="bar-back" href="/games/" title="返回反应力小游戏集" aria-label="返回反应力小游戏集">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M15 5l-7 7 7 7" />
+						</svg>
+					</a>
+					<span class="bar-mark" aria-hidden="true"></span>
+					<div class="bar-text">
+						<strong>追踪跟枪</strong>
+						<small>跟住 · 别让它甩掉</small>
+					</div>
+				</div>
+				<div class="bar-actions">
+					<button id="btnSound" class="icon-btn" type="button" aria-pressed="true" title="音效开关">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 9v6h4l5 4V5L8 9H4z" />
+							<path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+							<path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+						</svg>
+					</button>
+					<button id="btnFull" class="icon-btn" type="button" title="全屏">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+							<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+						</svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="stage-wrap">
+				<div class="stage" id="stage">
+					<canvas id="scene"></canvas>
+					<div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+
+					<div class="hud">
+						<div class="hud-tl">
+							<span class="hud-k">TIME</span>
+							<span class="hud-line"><span id="hudTime">20.0s</span></span>
+						</div>
+						<div class="hud-tr">
+							<span class="hud-k">LOCK</span>
+							<span id="hudLock">0.0s</span>
+						</div>
+						<div class="hud-bl">
+							<span class="hud-k">ACC</span>
+							<span id="hudAcc">—</span>
+						</div>
+						<div class="hud-br">
+							<span class="hud-k">ERR</span>
+							<span id="hudErr">—</span>
+						</div>
+					</div>
+
+					<div class="overlay is-open" id="startOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">AIGO ARCADE / 03</div>
+							<h1 class="panel-title">追踪跟枪</h1>
+							<p class="panel-desc">目标不紧不慢地变向，准星要一直黏在它身上。20 秒，看你能贴住多久。</p>
+							<ul class="rule-list">
+								<li><b>准星</b>鼠标就是准星，不用点，移上去就行。</li>
+								<li><b>判定</b>准星落在目标圆内算「贴住」，按贴住的时间占比算命中率。</li>
+								<li><b>变向</b>目标每隔零点几秒就改向 —— 别追它屁股，提前往它要拐的方向压。</li>
+								<li><b>偏差</b>贴住时离圆心越近越好，这个数只统计贴住的那部分。</li>
+							</ul>
+							<div class="field">
+								<span class="field-label">目标速度<span id="speedNote">标准</span></span>
+								<div class="segmented" id="speedGroup" role="group" aria-label="目标速度">
+									<button type="button" data-speed="0.8" aria-pressed="false">慢<span>好跟</span></button>
+									<button type="button" data-speed="1" aria-pressed="true">标准<span>有点甩</span></button>
+									<button type="button" data-speed="1.3" aria-pressed="false">快<span>手要跟得上</span></button>
+								</div>
+							</div>
+							<button class="btn btn-primary" id="btnStart" type="button">开始跟枪</button>
+							<p class="panel-foot" id="bestLine">个人最佳：—</p>
+						</div>
+					</div>
+
+					<div class="overlay" id="endOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">SESSION REPORT</div>
+							<div class="grade-row">
+								<div class="grade" id="gradeRank">B</div>
+								<div class="grade-meta">
+									<strong id="gradeLabel">老练枪手</strong>
+									<small id="gradeDesc">稳定，但还能再快一点</small>
+								</div>
+							</div>
+							<div class="stat-grid">
+								<div class="stat"><span>命中率</span><b id="statAcc">—</b></div>
+								<div class="stat"><span>最长连续</span><b id="statStreak">—</b></div>
+								<div class="stat"><span>平均偏差</span><b id="statErr">—</b></div>
+								<div class="stat"><span>重新锁定</span><b id="statReacq">—</b></div>
+							</div>
+							<div class="panel-actions">
+								<button class="btn btn-primary" id="btnAgain" type="button">再来一局</button>
+								<button class="btn btn-ghost" id="btnCopy" type="button">复制成绩</button>
+							</div>
+							<p class="panel-foot" id="endFoot"></p>
+						</div>
+					</div>
+				</div>
+			</main>
+
+			<p class="tips">移动鼠标跟上目标 · 贴住 <b>20s</b> 看命中率 · 触屏直接用手指拖</p>
+		</div>
+
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+		<script src="../sfx.js"></script>
+		<script src="./game.js" defer></script>
+	</body>
+</html>

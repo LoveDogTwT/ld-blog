@@ -7,8 +7,6 @@
  */
 
 import {
-	LANE_COLORS,
-	LANE_COLORS_DEEP,
 	LANE_LABELS,
 	type Chart,
 	type ChartNote,
@@ -18,6 +16,10 @@ import {
 	type JudgementKind,
 	type JudgementStats,
 } from "./types";
+import {
+	getRhythmVisualTheme,
+	type RhythmVisualTheme,
+} from "./visual-theme";
 
 const LEAD_IN = 3;
 const CRITICAL_WINDOW = 40;
@@ -95,6 +97,14 @@ interface EngineOptions {
 
 function clamp(value: number, min: number, max: number): number {
 	return value < min ? min : value > max ? max : value;
+}
+
+function colorWithAlpha(hex: string, alpha: number): string {
+	const value = hex.replace("#", "");
+	const r = Number.parseInt(value.slice(0, 2), 16);
+	const g = Number.parseInt(value.slice(2, 4), 16);
+	const b = Number.parseInt(value.slice(4, 6), 16);
+	return `rgba(${r}, ${g}, ${b}, ${clamp(alpha, 0, 1)})`;
 }
 
 function roundRect(
@@ -556,10 +566,13 @@ export class RhythmEngine {
 			const delta = (now - note.time) * 1000;
 			if (delta < -GOOD_WINDOW) break;
 			if (delta > MISS_GRACE) continue;
-			if (Math.abs(delta) <= GOOD_WINDOW) {
+			// 纵连的判定窗可能重叠，漏掉前一键后应能准确击中下一键。
+			if (
+				Math.abs(delta) <= GOOD_WINDOW &&
+				(!target || Math.abs(delta) < Math.abs(deltaMs))
+			) {
 				target = note;
 				deltaMs = delta;
-				break;
 			}
 		}
 
@@ -842,6 +855,7 @@ export class RhythmEngine {
 		const x = this.boardX + lane * this.laneW + this.laneW / 2;
 		const now = performance.now();
 		if (now - this.lastParticleTime > 30) {
+			const theme = getRhythmVisualTheme();
 			this.particles.push({
 				x,
 				y: this.judgeY,
@@ -849,7 +863,10 @@ export class RhythmEngine {
 				vy: 40 + Math.random() * 30,
 				life: 0.22,
 				maxLife: 0.22,
-				color: "#ffffff",
+				color:
+					theme.id === "default"
+						? "#ffffff"
+						: theme.lanes[lane].color,
 				size: 2,
 			});
 			this.lastParticleTime = now;
@@ -860,7 +877,7 @@ export class RhythmEngine {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const x = this.boardX + lane * this.laneW + this.laneW / 2;
 		const count = quality >= 0.9 ? 12 : quality >= 0.7 ? 8 : 5;
-		const color = LANE_COLORS[lane];
+		const color = getRhythmVisualTheme().lanes[lane].color;
 		for (let i = 0; i < count; i += 1) {
 			const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
 			const speed = 90 + Math.random() * 180;
@@ -880,6 +897,7 @@ export class RhythmEngine {
 	private spawnHoldParticles(lane: number): void {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const x = this.boardX + lane * this.laneW + this.laneW / 2;
+		const theme = getRhythmVisualTheme();
 		for (let i = 0; i < 8; i += 1) {
 			this.particles.push({
 				x,
@@ -888,7 +906,7 @@ export class RhythmEngine {
 				vy: -40 - Math.random() * 100,
 				life: 0.5,
 				maxLife: 0.5,
-				color: LANE_COLORS[lane],
+				color: theme.lanes[lane].color,
 				size: 2,
 			});
 		}
@@ -896,23 +914,43 @@ export class RhythmEngine {
 
 	private draw(playTime: number, delta: number, countdown: boolean): void {
 		const context = this.context2d;
+		const theme = getRhythmVisualTheme();
 		context.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 		context.clearRect(0, 0, this.width, this.height);
 
-		this.drawBoard(playTime);
-		this.drawBeatLines(playTime);
-		this.drawLaneGlows();
-		this.drawJudgeBar();
-		this.drawNotes(playTime);
-		this.drawParticles(delta);
-		this.drawKeyLabels();
+		this.drawBoard(playTime, theme);
+		this.drawBeatLines(playTime, theme);
+		this.drawLaneGlows(theme);
+		this.drawJudgeBar(theme);
+		this.drawNotes(playTime, theme);
+		this.drawParticles(delta, theme);
+		this.drawKeyLabels(theme);
 
 		if (countdown) {
 			// 倒计时期间保留画面，DOM 负责显示数字
 		}
 	}
 
-	private drawBoard(playTime: number): void {
+	private getBeatPulse(playTime: number): number {
+		const beatLength = Math.max(0.05, this.chart.beatLength ?? 60 / this.chart.bpm);
+		const lastBeat = Math.floor(
+			(playTime - this.chart.beatOffset) / beatLength,
+		);
+		const beatTime = this.chart.beatOffset + lastBeat * beatLength;
+		const phase = clamp((playTime - beatTime) / beatLength, 0, 1);
+		return Math.pow(1 - phase, 3);
+	}
+
+	private drawBoard(playTime: number, theme: RhythmVisualTheme): void {
+		if (theme.id === "kivotos") {
+			this.drawKivotosBoard(playTime, theme);
+			return;
+		}
+		if (theme.id === "bauhaus") {
+			this.drawBauhausBoard(playTime, theme);
+			return;
+		}
+
 		const context = this.context2d;
 		const boardHeight = this.height;
 		const radius = Math.min(26, this.boardW * 0.06);
@@ -985,13 +1023,7 @@ export class RhythmEngine {
 		context.fillStyle = topFade;
 		context.fillRect(0, 0, this.width, this.height * 0.22);
 
-		const beatLength = Math.max(0.05, this.chart.beatLength ?? 60 / this.chart.bpm);
-		const lastBeat = Math.floor(
-			(playTime - this.chart.beatOffset) / beatLength,
-		);
-		const beatTime = this.chart.beatOffset + lastBeat * beatLength;
-		const phase = clamp((playTime - beatTime) / beatLength, 0, 1);
-		const pulse = Math.pow(1 - phase, 3);
+		const pulse = this.getBeatPulse(playTime);
 		if (pulse > 0.02) {
 			const glow = context.createRadialGradient(
 				this.boardX + this.boardW / 2,
@@ -1004,16 +1036,266 @@ export class RhythmEngine {
 			glow.addColorStop(0, `rgba(120, 180, 255, ${0.12 * pulse})`);
 			glow.addColorStop(1, "rgba(120, 180, 255, 0)");
 			context.fillStyle = glow;
-			context.fillRect(
-				this.boardX,
-				0,
-				this.boardW,
-				this.judgeY,
-			);
+			context.fillRect(this.boardX, 0, this.boardW, this.judgeY);
 		}
 	}
 
-	private drawBeatLines(playTime: number): void {
+	private drawKivotosBoard(playTime: number, theme: RhythmVisualTheme): void {
+		const context = this.context2d;
+		const boardHeight = this.height;
+		const radius = 6;
+		const pulse = this.getBeatPulse(playTime);
+
+		const panel = context.createLinearGradient(
+			this.boardX,
+			0,
+			this.boardX + this.boardW,
+			boardHeight,
+		);
+		panel.addColorStop(0, "rgba(14, 40, 70, 0.94)");
+		panel.addColorStop(0.55, "rgba(8, 27, 50, 0.9)");
+		panel.addColorStop(1, "rgba(5, 18, 36, 0.96)");
+		roundRect(context, this.boardX, 0, this.boardW, boardHeight, radius);
+		context.fillStyle = panel;
+		context.fill();
+
+		context.save();
+		roundRect(context, this.boardX, 0, this.boardW, boardHeight, radius);
+		context.clip();
+
+		// 斜切光带与半调网点：呼应 Kivotos 的平面 UI 语言
+		context.fillStyle = colorWithAlpha(theme.accent, 0.055);
+		context.beginPath();
+		context.moveTo(this.boardX + this.boardW * 0.56, 0);
+		context.lineTo(this.boardX + this.boardW * 0.78, 0);
+		context.lineTo(this.boardX + this.boardW * 0.36, boardHeight);
+		context.lineTo(this.boardX + this.boardW * 0.14, boardHeight);
+		context.closePath();
+		context.fill();
+
+		context.fillStyle = colorWithAlpha(
+			theme.accentAlt,
+			0.07 + pulse * 0.08,
+		);
+		context.beginPath();
+		context.moveTo(this.boardX, 0);
+		context.lineTo(this.boardX + this.boardW * 0.1, 0);
+		context.lineTo(this.boardX, boardHeight * 0.24);
+		context.closePath();
+		context.fill();
+
+		context.fillStyle = colorWithAlpha(theme.accent, 0.13);
+		for (let row = 0; row < 7; row += 1) {
+			for (let col = 0; col < 4; col += 1) {
+				const dx =
+					this.boardX +
+					this.boardW -
+					20 -
+					col * 10 -
+					row * 4;
+				const dy = 20 + row * 11;
+				context.beginPath();
+				context.arc(dx, dy, 1.35, 0, Math.PI * 2);
+				context.fill();
+			}
+		}
+
+		context.fillStyle = colorWithAlpha(theme.accent, 0.045);
+		context.beginPath();
+		context.moveTo(this.boardX, boardHeight);
+		context.lineTo(this.boardX + this.boardW * 0.24, boardHeight);
+		context.lineTo(this.boardX + this.boardW * 0.1, boardHeight * 0.78);
+		context.lineTo(this.boardX, boardHeight * 0.78);
+		context.closePath();
+		context.fill();
+		context.restore();
+
+		for (let lane = 0; lane < 4; lane += 1) {
+			const x = this.boardX + lane * this.laneW;
+			const active = this.laneSources[lane].size > 0;
+			const flash = this.laneFlash[lane];
+			const laneColor = theme.lanes[lane].color;
+			const laneGradient = context.createLinearGradient(
+				0,
+				this.topPad,
+				0,
+				this.judgeY,
+			);
+			laneGradient.addColorStop(
+				0,
+				colorWithAlpha(laneColor, active ? 0.1 : 0.018),
+			);
+			laneGradient.addColorStop(
+				1,
+				colorWithAlpha(
+					laneColor,
+					(active ? 0.17 : 0.035) + flash * 0.13,
+				),
+			);
+			context.fillStyle = laneGradient;
+			context.fillRect(
+				x + 1,
+				this.topPad * 0.35,
+				this.laneW - 2,
+				this.judgeY - this.topPad * 0.35 + 26,
+			);
+
+			if (lane > 0) {
+				context.strokeStyle = colorWithAlpha(theme.accent, 0.16);
+				context.lineWidth = 1;
+				context.beginPath();
+				context.moveTo(x, 6);
+				context.lineTo(x, this.judgeY + 62);
+				context.stroke();
+			}
+		}
+
+		const topFade = context.createLinearGradient(0, 0, 0, this.height * 0.2);
+		topFade.addColorStop(0, colorWithAlpha(theme.shadow, 0.5));
+		topFade.addColorStop(1, colorWithAlpha(theme.shadow, 0));
+		context.fillStyle = topFade;
+		context.fillRect(0, 0, this.width, this.height * 0.2);
+
+		if (pulse > 0.02) {
+			const glow = context.createRadialGradient(
+				this.boardX + this.boardW / 2,
+				this.judgeY * 0.42,
+				0,
+				this.boardX + this.boardW / 2,
+				this.judgeY * 0.42,
+				this.boardW * 0.62,
+			);
+			glow.addColorStop(0, colorWithAlpha(theme.accent, 0.1 * pulse));
+			glow.addColorStop(1, colorWithAlpha(theme.accent, 0));
+			context.fillStyle = glow;
+			context.fillRect(this.boardX, 0, this.boardW, this.judgeY);
+		}
+
+		context.strokeStyle = colorWithAlpha(theme.accent, 0.46);
+		context.lineWidth = 1.5;
+		roundRect(
+			context,
+			this.boardX + 0.75,
+			0.75,
+			this.boardW - 1.5,
+			boardHeight - 1.5,
+			radius,
+		);
+		context.stroke();
+	}
+
+	private drawBauhausBoard(playTime: number, theme: RhythmVisualTheme): void {
+		const context = this.context2d;
+		const boardHeight = this.height - 6;
+		const pulse = this.getBeatPulse(playTime);
+
+		// 硬投影 + 平涂纸面
+		context.fillStyle = theme.shadow;
+		context.fillRect(this.boardX + 6, 6, this.boardW, boardHeight);
+		context.fillStyle = theme.card;
+		context.fillRect(this.boardX, 0, this.boardW, boardHeight);
+
+		context.save();
+		context.beginPath();
+		context.rect(this.boardX, 0, this.boardW, boardHeight);
+		context.clip();
+
+		context.fillStyle = colorWithAlpha(
+			theme.accentAlt,
+			0.08 + pulse * 0.06,
+		);
+		context.beginPath();
+		context.arc(
+			this.boardX + this.boardW * 0.84,
+			boardHeight * 0.74,
+			this.boardW * 0.34,
+			0,
+			Math.PI * 2,
+		);
+		context.fill();
+
+		context.fillStyle = colorWithAlpha(theme.accent, 0.075 + pulse * 0.05);
+		context.beginPath();
+		context.moveTo(this.boardX, 0);
+		context.lineTo(this.boardX + this.boardW * 0.56, 0);
+		context.lineTo(this.boardX, boardHeight * 0.32);
+		context.closePath();
+		context.fill();
+		context.restore();
+
+		for (let lane = 0; lane < 4; lane += 1) {
+			const x = this.boardX + lane * this.laneW;
+			const active = this.laneSources[lane].size > 0;
+			const flash = this.laneFlash[lane];
+			const laneColor = theme.lanes[lane].color;
+
+			if (lane % 2 === 1) {
+				context.fillStyle = colorWithAlpha(theme.ink, 0.035);
+				context.fillRect(x + 1, 0, this.laneW - 2, boardHeight);
+			}
+
+			if (active || flash > 0.01) {
+				context.fillStyle = colorWithAlpha(
+					laneColor,
+					(active ? 0.1 : 0.02) + flash * 0.12,
+				);
+				context.fillRect(
+					x + 1,
+					this.topPad * 0.35,
+					this.laneW - 2,
+					this.judgeY - this.topPad * 0.35 + 30,
+				);
+			}
+
+			if (lane > 0) {
+				context.strokeStyle = colorWithAlpha(theme.ink, 0.3);
+				context.lineWidth = 1.4;
+				context.beginPath();
+				context.moveTo(x, 0);
+				context.lineTo(x, boardHeight);
+				context.stroke();
+			}
+		}
+
+		// 左侧三原色装订边
+		const spineColors = [
+			theme.lanes[0].color,
+			theme.lanes[2].color,
+			theme.lanes[1].color,
+		];
+		context.save();
+		context.beginPath();
+		context.rect(this.boardX, 0, this.boardW, boardHeight);
+		context.clip();
+		let spineY = 0;
+		let spineIndex = 0;
+		while (spineY < boardHeight) {
+			context.fillStyle = spineColors[spineIndex % spineColors.length];
+			context.fillRect(
+				this.boardX,
+				spineY,
+				5,
+				Math.min(24, boardHeight - spineY),
+			);
+			spineY += 28;
+			spineIndex += 1;
+		}
+		context.restore();
+
+		context.strokeStyle = theme.ink;
+		context.lineWidth = 3;
+		context.strokeRect(
+			this.boardX + 1.5,
+			1.5,
+			this.boardW - 3,
+			boardHeight - 3,
+		);
+	}
+
+	private drawBeatLines(
+		playTime: number,
+		theme: RhythmVisualTheme,
+	): void {
 		const context = this.context2d;
 		const beatLength = Math.max(0.05, this.chart.beatLength ?? 60 / this.chart.bpm);
 		const visibleSeconds = (this.judgeY - this.topPad) / this.pxPerSecond;
@@ -1028,6 +1310,51 @@ export class RhythmEngine {
 			const y = this.judgeY - (time - playTime) * this.pxPerSecond;
 			if (y < 0 || y > this.judgeY + 4) continue;
 			const major = beat % 4 === 0;
+
+			if (theme.id === "kivotos") {
+				context.strokeStyle = major
+					? colorWithAlpha(theme.accent, 0.3)
+					: colorWithAlpha(theme.accent, 0.1);
+				context.lineWidth = major ? 1.2 : 1;
+				context.beginPath();
+				context.moveTo(this.boardX + 8, y);
+				context.lineTo(this.boardX + this.boardW - 8, y);
+				context.stroke();
+				if (major) {
+					context.fillStyle = colorWithAlpha(theme.accentAlt, 0.85);
+					context.fillRect(this.boardX + 10, y - 1, 9, 2);
+					context.fillRect(
+						this.boardX + this.boardW - 19,
+						y - 1,
+						9,
+						2,
+					);
+				}
+				continue;
+			}
+
+			if (theme.id === "bauhaus") {
+				context.strokeStyle = major
+					? colorWithAlpha(theme.ink, 0.3)
+					: colorWithAlpha(theme.ink, 0.11);
+				context.lineWidth = major ? 2.2 : 1;
+				context.beginPath();
+				context.moveTo(this.boardX + 6, y);
+				context.lineTo(this.boardX + this.boardW - 6, y);
+				context.stroke();
+				if (major) {
+					context.fillStyle = theme.accent;
+					context.fillRect(this.boardX + 11, y - 3, 6, 6);
+					context.fillRect(
+						this.boardX + this.boardW - 17,
+						y - 3,
+						6,
+						6,
+					);
+				}
+				continue;
+			}
+
 			context.strokeStyle = major
 				? "rgba(160, 200, 255, 0.14)"
 				: "rgba(160, 200, 255, 0.055)";
@@ -1039,25 +1366,61 @@ export class RhythmEngine {
 		}
 	}
 
-	private drawLaneGlows(): void {
+	private drawLaneGlows(theme: RhythmVisualTheme): void {
 		const context = this.context2d;
 		for (let lane = 0; lane < 4; lane += 1) {
 			const flash = this.laneFlash[lane];
 			if (flash <= 0.01) continue;
 			const x = this.boardX + lane * this.laneW;
+			const laneColor = theme.lanes[lane].color;
+
+			if (theme.id === "kivotos") {
+				const gradient = context.createLinearGradient(
+					0,
+					this.judgeY - 140,
+					0,
+					this.judgeY + 28,
+				);
+				gradient.addColorStop(0, colorWithAlpha(laneColor, 0));
+				gradient.addColorStop(1, colorWithAlpha(laneColor, flash * 0.42));
+				context.fillStyle = gradient;
+				context.fillRect(
+					x + 2,
+					this.judgeY - 140,
+					this.laneW - 4,
+					168,
+				);
+				continue;
+			}
+
+			if (theme.id === "bauhaus") {
+				context.fillStyle = colorWithAlpha(laneColor, flash * 0.2);
+				context.fillRect(
+					x + 2,
+					this.judgeY - 122,
+					this.laneW - 4,
+					146,
+				);
+				context.fillStyle = colorWithAlpha(laneColor, flash * 0.34);
+				context.fillRect(
+					x + 2,
+					this.judgeY - 34,
+					this.laneW - 4,
+					34,
+				);
+				continue;
+			}
+
 			const gradient = context.createLinearGradient(
 				0,
 				this.judgeY - 120,
 				0,
 				this.judgeY + 24,
 			);
-			gradient.addColorStop(
-				0,
-				`${LANE_COLORS[lane]}00`,
-			);
+			gradient.addColorStop(0, `${laneColor}00`);
 			gradient.addColorStop(
 				1,
-				`${LANE_COLORS[lane]}${Math.round(flash * 70)
+				`${laneColor}${Math.round(flash * 70)
 					.toString(16)
 					.padStart(2, "0")}`,
 			);
@@ -1071,10 +1434,116 @@ export class RhythmEngine {
 		}
 	}
 
-	private drawJudgeBar(): void {
+	private drawJudgeBar(theme: RhythmVisualTheme): void {
 		const context = this.context2d;
+
+		if (theme.id === "kivotos") {
+			const barHeight = 34;
+			for (let lane = 0; lane < 4; lane += 1) {
+				const laneColor = theme.lanes[lane].color;
+				const centerX =
+					this.boardX + lane * this.laneW + this.laneW / 2;
+				const active = this.laneSources[lane].size > 0;
+				const flash = this.laneFlash[lane];
+				const width = this.laneW * 0.72;
+				context.save();
+				context.translate(centerX, this.judgeY);
+				context.transform(1, 0, -0.18, 1, 0, 0);
+				roundRect(
+					context,
+					-width / 2,
+					-barHeight / 2,
+					width,
+					barHeight,
+					5,
+				);
+				context.fillStyle = active
+					? colorWithAlpha(laneColor, 0.94)
+					: "rgba(7, 22, 42, 0.84)";
+				if (active) {
+					context.shadowColor = laneColor;
+					context.shadowBlur = 16 + flash * 12;
+				}
+				context.fill();
+				context.shadowBlur = 0;
+				context.strokeStyle = active
+					? "rgba(255, 255, 255, 0.92)"
+					: colorWithAlpha(laneColor, 0.72);
+				context.lineWidth = active ? 1.8 : 1.2;
+				context.stroke();
+				context.strokeStyle = active
+					? "rgba(255, 255, 255, 0.38)"
+					: colorWithAlpha(laneColor, 0.22);
+				context.lineWidth = 1;
+				context.beginPath();
+				context.moveTo(-width / 2 + 7, -barHeight / 2 + 5);
+				context.lineTo(width / 2 - 7, -barHeight / 2 + 5);
+				context.stroke();
+				context.restore();
+			}
+
+			context.strokeStyle = colorWithAlpha(theme.ink, 0.72);
+			context.lineWidth = 1.5;
+			context.shadowColor = theme.accent;
+			context.shadowBlur = 14;
+			context.beginPath();
+			context.moveTo(this.boardX + 10, this.judgeY);
+			context.lineTo(this.boardX + this.boardW - 10, this.judgeY);
+			context.stroke();
+			context.shadowBlur = 0;
+
+			context.fillStyle = theme.accentAlt;
+			context.save();
+			context.translate(this.boardX + this.boardW / 2, this.judgeY);
+			context.rotate(Math.PI / 4);
+			context.fillRect(-2.6, -2.6, 5.2, 5.2);
+			context.restore();
+			return;
+		}
+
+		if (theme.id === "bauhaus") {
+			const barHeight = 30;
+			for (let lane = 0; lane < 4; lane += 1) {
+				const laneColor = theme.lanes[lane].color;
+				const centerX =
+					this.boardX + lane * this.laneW + this.laneW / 2;
+				const active = this.laneSources[lane].size > 0;
+				const width = this.laneW * 0.7;
+				const left = centerX - width / 2;
+				const top = this.judgeY - barHeight / 2;
+				context.fillStyle = theme.shadow;
+				context.fillRect(left + 3, top + 3, width, barHeight);
+				context.fillStyle = active ? laneColor : theme.card;
+				context.fillRect(left, top, width, barHeight);
+				if (active) {
+					context.fillStyle = colorWithAlpha(
+						theme.lanes[lane].on,
+						0.55,
+					);
+					context.fillRect(left + 7, top + 5, width - 14, 2);
+				}
+				context.strokeStyle = theme.ink;
+				context.lineWidth = 2.2;
+				context.strokeRect(
+					left + 1.1,
+					top + 1.1,
+					width - 2.2,
+					barHeight - 2.2,
+				);
+			}
+
+			context.strokeStyle = theme.ink;
+			context.lineWidth = 2.5;
+			context.beginPath();
+			context.moveTo(this.boardX + 6, this.judgeY);
+			context.lineTo(this.boardX + this.boardW - 6, this.judgeY);
+			context.stroke();
+			return;
+		}
+
 		const barHeight = 34;
 		for (let lane = 0; lane < 4; lane += 1) {
+			const laneColor = theme.lanes[lane].color;
 			const x = this.boardX + lane * this.laneW;
 			const width = this.laneW * 0.72;
 			const left = x + (this.laneW - width) / 2;
@@ -1089,14 +1558,12 @@ export class RhythmEngine {
 				10,
 			);
 			context.fillStyle = active
-				? `${LANE_COLORS[lane]}44`
+				? `${laneColor}44`
 				: "rgba(8, 18, 38, 0.58)";
 			context.fill();
-			context.strokeStyle = active
-				? LANE_COLORS[lane]
-				: `${LANE_COLORS[lane]}88`;
+			context.strokeStyle = active ? laneColor : `${laneColor}88`;
 			context.lineWidth = active ? 2 : 1.2;
-			context.shadowColor = LANE_COLORS[lane];
+			context.shadowColor = laneColor;
 			context.shadowBlur = active ? 18 + flash * 12 : 6;
 			context.stroke();
 			context.shadowBlur = 0;
@@ -1113,10 +1580,37 @@ export class RhythmEngine {
 		context.shadowBlur = 0;
 	}
 
-	private drawKeyLabels(): void {
+	private drawKeyLabels(theme: RhythmVisualTheme): void {
 		const context = this.context2d;
 		context.textAlign = "center";
 		context.textBaseline = "middle";
+
+		if (theme.id === "kivotos") {
+			context.font = `700 ${Math.min(15, this.laneW * 0.2)}px "Aigo Outfit", "Zen Maru Gothic", "PingFang SC", sans-serif`;
+			for (let lane = 0; lane < 4; lane += 1) {
+				const x = this.boardX + lane * this.laneW + this.laneW / 2;
+				const active = this.laneSources[lane].size > 0;
+				context.fillStyle = active
+					? theme.lanes[lane].on
+					: colorWithAlpha(theme.ink, 0.62);
+				context.fillText(LANE_LABELS[lane], x, this.judgeY + 1);
+			}
+			return;
+		}
+
+		if (theme.id === "bauhaus") {
+			context.font = `800 ${Math.min(17, this.laneW * 0.22)}px "Aigo Barlow Condensed", "Aigo Jost", "PingFang SC", sans-serif`;
+			for (let lane = 0; lane < 4; lane += 1) {
+				const x = this.boardX + lane * this.laneW + this.laneW / 2;
+				const active = this.laneSources[lane].size > 0;
+				context.fillStyle = active
+					? theme.lanes[lane].on
+					: colorWithAlpha(theme.ink, 0.72);
+				context.fillText(LANE_LABELS[lane], x, this.judgeY + 1);
+			}
+			return;
+		}
+
 		context.font = `600 ${Math.min(15, this.laneW * 0.2)}px "Zen Maru Gothic", "PingFang SC", sans-serif`;
 		for (let lane = 0; lane < 4; lane += 1) {
 			const x = this.boardX + lane * this.laneW + this.laneW / 2;
@@ -1134,9 +1628,81 @@ export class RhythmEngine {
 		top: number,
 		bottom: number,
 		color: string,
+		theme: RhythmVisualTheme,
 	): void {
 		if (bottom <= top) return;
 		const context = this.context2d;
+
+		if (theme.id === "kivotos") {
+			const centerX = x + width / 2;
+			const centerY = (top + bottom) / 2;
+			const half = (bottom - top) / 2;
+			context.save();
+			context.translate(centerX, centerY);
+			context.transform(1, 0, -0.1, 1, 0, 0);
+			const gradient = context.createLinearGradient(0, -half, 0, half);
+			gradient.addColorStop(0, colorWithAlpha(color, 0.18));
+			gradient.addColorStop(0.55, colorWithAlpha(color, 0.58));
+			gradient.addColorStop(1, colorWithAlpha(color, 0.88));
+			roundRect(context, -width / 2, -half, width, half * 2, 4);
+			context.fillStyle = gradient;
+			context.fill();
+			context.strokeStyle = colorWithAlpha(color, 0.85);
+			context.lineWidth = 1;
+			context.stroke();
+
+			context.save();
+			roundRect(context, -width / 2, -half, width, half * 2, 4);
+			context.clip();
+			context.strokeStyle = "rgba(255, 255, 255, 0.13)";
+			context.lineWidth = 2;
+			for (
+				let stripeY = -half - width;
+				stripeY < half + width;
+				stripeY += 16
+			) {
+				context.beginPath();
+				context.moveTo(-width / 2 - 8, stripeY);
+				context.lineTo(width / 2 + 8, stripeY - 12);
+				context.stroke();
+			}
+			context.restore();
+			context.restore();
+			return;
+		}
+
+		if (theme.id === "bauhaus") {
+			const height = bottom - top;
+			context.fillStyle = color;
+			context.fillRect(x, top, width, height);
+			context.save();
+			context.beginPath();
+			context.rect(x, top, width, height);
+			context.clip();
+			context.strokeStyle = colorWithAlpha(theme.ink, 0.42);
+			context.lineWidth = 1.2;
+			for (
+				let offset = -width;
+				offset < height + width;
+				offset += 11
+			) {
+				context.beginPath();
+				context.moveTo(x, top + offset);
+				context.lineTo(x + width, top + offset - width * 0.6);
+				context.stroke();
+			}
+			context.restore();
+			context.strokeStyle = theme.ink;
+			context.lineWidth = 2;
+			context.strokeRect(
+				x + 1,
+				top + 1,
+				Math.max(0.5, width - 2),
+				Math.max(0.5, height - 2),
+			);
+			return;
+		}
+
 		const gradient = context.createLinearGradient(0, top, 0, bottom);
 		gradient.addColorStop(0, `${color}55`);
 		gradient.addColorStop(0.6, `${color}99`);
@@ -1160,9 +1726,42 @@ export class RhythmEngine {
 		width: number,
 		y: number,
 		color: string,
+		theme: RhythmVisualTheme,
 	): void {
 		if (y < -12 || y > this.height + 12) return;
 		const context = this.context2d;
+
+		if (theme.id === "kivotos") {
+			context.save();
+			context.translate(x + width / 2, y);
+			context.transform(1, 0, -0.16, 1, 0, 0);
+			roundRect(context, -width / 2, -3.5, width, 7, 3.5);
+			context.fillStyle = colorWithAlpha(color, 0.85);
+			context.fill();
+			context.strokeStyle = "rgba(255, 255, 255, 0.72)";
+			context.lineWidth = 1;
+			context.stroke();
+			context.restore();
+			return;
+		}
+
+		if (theme.id === "bauhaus") {
+			const height = 8;
+			context.fillStyle = theme.shadow;
+			context.fillRect(x + 2, y - height / 2 + 2, width, height);
+			context.fillStyle = color;
+			context.fillRect(x, y - height / 2, width, height);
+			context.strokeStyle = theme.ink;
+			context.lineWidth = 2;
+			context.strokeRect(
+				x + 1,
+				y - height / 2 + 1,
+				width - 2,
+				height - 2,
+			);
+			return;
+		}
+
 		roundRect(context, x, y - 3.5, width, 7, 3.5);
 		context.fillStyle = `${color}cc`;
 		context.fill();
@@ -1178,9 +1777,89 @@ export class RhythmEngine {
 		color: string,
 		deep: string,
 		glow: boolean,
-		muted = false,
+		muted: boolean,
+		theme: RhythmVisualTheme,
+		onColor: string,
 	): void {
 		const context = this.context2d;
+
+		if (theme.id === "kivotos") {
+			context.save();
+			context.translate(x + width / 2, y);
+			context.transform(1, 0, -0.16, 1, 0, 0);
+			const halfW = width / 2;
+			const halfH = height / 2;
+			const gradient = context.createLinearGradient(
+				0,
+				-halfH,
+				0,
+				halfH,
+			);
+			gradient.addColorStop(0, muted ? "#c7d2dd" : "#ffffff");
+			gradient.addColorStop(0.32, color);
+			gradient.addColorStop(1, deep);
+			roundRect(
+				context,
+				-halfW,
+				-halfH,
+				width,
+				height,
+				Math.min(5, height * 0.28),
+			);
+			context.fillStyle = gradient;
+			if (glow && !muted) {
+				context.shadowColor = color;
+				context.shadowBlur = 20;
+			}
+			context.fill();
+			context.shadowBlur = 0;
+			context.strokeStyle = muted
+				? "rgba(234, 246, 255, 0.2)"
+				: "rgba(255, 255, 255, 0.8)";
+			context.lineWidth = 1.2;
+			context.stroke();
+			if (!muted) {
+				context.strokeStyle = "rgba(255, 255, 255, 0.55)";
+				context.lineWidth = 1;
+				context.beginPath();
+				context.moveTo(-halfW + 5, -halfH + 3.6);
+				context.lineTo(halfW - 5, -halfH + 3.6);
+				context.stroke();
+			}
+			context.restore();
+			return;
+		}
+
+		if (theme.id === "bauhaus") {
+			const left = x;
+			const top = y - height / 2;
+			context.fillStyle = theme.shadow;
+			context.fillRect(left + 3, top + 3, width, height);
+			context.fillStyle = color;
+			context.fillRect(left, top, width, height);
+			if (!muted) {
+				context.save();
+				context.globalAlpha *= 0.85;
+				context.fillStyle = onColor;
+				context.fillRect(
+					left + width * 0.16,
+					top + height * 0.22,
+					width * 0.68,
+					Math.max(2, height * 0.12),
+				);
+				context.restore();
+			}
+			context.strokeStyle = theme.ink;
+			context.lineWidth = 2.2;
+			context.strokeRect(
+				left + 1.1,
+				top + 1.1,
+				width - 2.2,
+				height - 2.2,
+			);
+			return;
+		}
+
 		const gradient = context.createLinearGradient(
 			0,
 			y - height / 2,
@@ -1205,7 +1884,10 @@ export class RhythmEngine {
 		context.stroke();
 	}
 
-	private drawNotes(playTime: number): void {
+	private drawNotes(
+		playTime: number,
+		theme: RhythmVisualTheme,
+	): void {
 		const context = this.context2d;
 		const noteHeight = Math.min(24, Math.max(14, this.laneW * 0.24));
 		const noteWidth = this.laneW * 0.64;
@@ -1234,23 +1916,24 @@ export class RhythmEngine {
 				this.boardX +
 				note.lane * this.laneW +
 				(this.laneW - noteWidth) / 2;
-			const laneColor = LANE_COLORS[note.lane];
-			const laneDeep = LANE_COLORS_DEEP[note.lane];
+			const laneColor = theme.lanes[note.lane].color;
+			const laneDeep = theme.lanes[note.lane].deep;
+			const laneOn = theme.lanes[note.lane].on;
 
 			const fade = state.missed
 				? clamp(1 - (playTime - state.missedAt) / 0.8, 0, 1)
 				: 1;
 			if (fade <= 0) continue;
 			const muted = state.missed;
-			const color = muted ? "#96a3b7" : laneColor;
-			const deep = muted ? "#657085" : laneDeep;
+			const color = muted ? theme.muted : laneColor;
+			const deep = muted ? theme.mutedDeep : laneDeep;
 			context.globalAlpha = muted ? fade * 0.72 : 1;
 
 			if (endTime !== undefined) {
 				// 已命中头部的长条：头部停在判定线，拖尾继续缩小。
 				if (state.anchored) {
 					const interrupted = state.interrupted || !state.holding;
-					const holdColor = interrupted ? "#96a3b7" : laneColor;
+					const holdColor = interrupted ? theme.muted : laneColor;
 					const bodyTop = Math.max(this.topPad * 0.4, tailY);
 					this.drawHoldBody(
 						x + noteWidth * 0.16,
@@ -1258,12 +1941,14 @@ export class RhythmEngine {
 						bodyTop,
 						this.judgeY,
 						holdColor,
+						theme,
 					);
 					this.drawTailCap(
 						x + noteWidth * 0.2,
 						noteWidth * 0.6,
 						tailY,
 						holdColor,
+						theme,
 					);
 					this.drawNoteHead(
 						x,
@@ -1271,9 +1956,11 @@ export class RhythmEngine {
 						noteWidth,
 						noteHeight,
 						holdColor,
-						interrupted ? "#657085" : laneDeep,
+						interrupted ? theme.mutedDeep : laneDeep,
 						!interrupted,
 						interrupted,
+						theme,
+						laneOn,
 					);
 					context.globalAlpha = 1;
 					continue;
@@ -1297,12 +1984,14 @@ export class RhythmEngine {
 						Math.max(this.topPad * 0.4, bodyTop),
 						drawHeadY,
 						color,
+						theme,
 					);
 					this.drawTailCap(
 						x + noteWidth * 0.2,
 						noteWidth * 0.6,
 						Math.max(this.topPad * 0.4, bodyTop),
 						color,
+						theme,
 					);
 					this.drawNoteHead(
 						x,
@@ -1313,6 +2002,8 @@ export class RhythmEngine {
 						deep,
 						false,
 						true,
+						theme,
+						laneOn,
 					);
 					context.globalAlpha = 1;
 					continue;
@@ -1342,12 +2033,14 @@ export class RhythmEngine {
 					bodyTop,
 					bodyBottom,
 					color,
+					theme,
 				);
 				this.drawTailCap(
 					x + noteWidth * 0.2,
 					noteWidth * 0.6,
 					tailY,
 					color,
+					theme,
 				);
 				if (
 					headY >= -noteHeight &&
@@ -1362,6 +2055,8 @@ export class RhythmEngine {
 						deep,
 						false,
 						muted,
+						theme,
+						laneOn,
 					);
 				}
 				context.globalAlpha = 1;
@@ -1386,6 +2081,8 @@ export class RhythmEngine {
 				deep,
 				!muted,
 				muted,
+				theme,
+				laneOn,
 			);
 			context.globalAlpha = 1;
 		}
@@ -1393,7 +2090,10 @@ export class RhythmEngine {
 		context.restore();
 	}
 
-	private drawParticles(delta: number): void {
+	private drawParticles(
+		delta: number,
+		theme: RhythmVisualTheme,
+	): void {
 		const context = this.context2d;
 		const next: Particle[] = [];
 		for (const particle of this.particles) {
@@ -1405,15 +2105,35 @@ export class RhythmEngine {
 			const alpha = clamp(particle.life / particle.maxLife, 0, 1);
 			context.fillStyle = particle.color;
 			context.globalAlpha = alpha;
-			context.beginPath();
-			context.arc(
-				particle.x,
-				particle.y,
-				particle.size * alpha,
-				0,
-				Math.PI * 2,
-			);
-			context.fill();
+
+			if (theme.id === "kivotos") {
+				const size = particle.size * alpha * 1.15;
+				context.beginPath();
+				context.moveTo(particle.x, particle.y - size);
+				context.lineTo(particle.x + size, particle.y);
+				context.lineTo(particle.x, particle.y + size);
+				context.lineTo(particle.x - size, particle.y);
+				context.closePath();
+				context.fill();
+			} else if (theme.id === "bauhaus") {
+				const size = particle.size * alpha * 1.6;
+				context.fillRect(
+					particle.x - size / 2,
+					particle.y - size / 2,
+					size,
+					size,
+				);
+			} else {
+				context.beginPath();
+				context.arc(
+					particle.x,
+					particle.y,
+					particle.size * alpha,
+					0,
+					Math.PI * 2,
+				);
+				context.fill();
+			}
 			next.push(particle);
 		}
 		context.globalAlpha = 1;
@@ -1428,3 +2148,4 @@ export class RhythmEngine {
 		}
 	}
 }
+

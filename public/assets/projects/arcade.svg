@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+	<defs>
+		<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#7f9ab3" />
+			<stop offset="0.5" stop-color="#bcc7c9" />
+			<stop offset="1" stop-color="#e7d8bc" />
+		</linearGradient>
+		<radialGradient id="glow" cx="0.5" cy="0.44" r="0.62">
+			<stop offset="0" stop-color="#ffe9bf" stop-opacity="0.55" />
+			<stop offset="1" stop-color="#ffe9bf" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="vig" cx="0.5" cy="0.5" r="0.5">
+			<stop offset="0.62" stop-color="#05070c" stop-opacity="0" />
+			<stop offset="1" stop-color="#05070c" stop-opacity="0.96" />
+		</radialGradient>
+		<clipPath id="lens">
+			<circle cx="320" cy="180" r="150" />
+		</clipPath>
+	</defs>
+
+	<rect width="640" height="360" fill="#070a12" />
+
+	<g clip-path="url(#lens)">
+		<rect width="640" height="360" fill="url(#sky)" />
+		<rect width="640" height="360" fill="url(#glow)" />
+
+		<!-- 远景楼群 -->
+		<g fill="#9aa5ae" opacity="0.5">
+			<rect x="196" y="214" width="20" height="44" />
+			<rect x="222" y="200" width="14" height="58" />
+			<rect x="242" y="222" width="26" height="36" />
+			<rect x="392" y="206" width="16" height="52" />
+			<rect x="414" y="220" width="24" height="38" />
+			<rect x="444" y="210" width="12" height="48" />
+		</g>
+
+		<!-- 地面 -->
+		<rect y="252" width="640" height="108" fill="#8b7a60" />
+		<rect y="252" width="640" height="7" fill="#b9a58a" />
+
+		<!-- 右侧掩体墙 -->
+		<rect x="430" y="118" width="120" height="242" fill="#54483a" />
+		<rect x="430" y="118" width="10" height="242" fill="#7d6a52" />
+		<rect x="430" y="118" width="120" height="7" fill="#a08b6c" opacity="0.7" />
+
+		<!-- 左侧矮墙 -->
+		<rect x="96" y="176" width="92" height="184" fill="#4d4235" />
+		<rect x="96" y="176" width="9" height="184" fill="#75634c" />
+
+		<!-- 目标 -->
+		<g transform="translate(320 212)" fill="#1b1f27">
+			<path d="M-13 -33 a13 13 0 0 1 26 0 z" />
+			<circle cx="0" cy="-29" r="10" />
+			<path d="M-25 -18 Q0 -28 25 -18 Q23 4 20 42 L-20 42 Q-23 4 -25 -18 Z" />
+			<rect x="-17" y="40" width="13" height="42" />
+			<rect x="4" y="40" width="13" height="42" />
+			<g transform="translate(4 10) rotate(-54)">
+				<rect x="-44" y="-4" width="88" height="8" fill="#12151a" />
+				<rect x="2" y="3" width="14" height="22" fill="#12151a" />
+			</g>
+			<path d="M-25 -17 Q-23 4 -20 41" fill="none" stroke="#ffd096" stroke-opacity="0.45" stroke-width="2.2" />
+		</g>
+	</g>
+
+	<!-- 镜内暗角 -->
+	<rect width="640" height="360" fill="url(#vig)" />
+
+	<!-- 镜圈 -->
+	<circle cx="320" cy="180" r="150" fill="none" stroke="#0a0d15" stroke-width="4" />
+	<circle cx="320" cy="180" r="153" fill="none" stroke="#8fa2c9" stroke-opacity="0.16" stroke-width="1" />
+
+	<!-- 准星 -->
+	<g stroke="#0a0d15">
+		<g stroke-width="1.6" stroke-opacity="0.8">
+			<line x1="320" y1="32" x2="320" y2="168" />
+			<line x1="320" y1="192" x2="320" y2="328" />
+			<line x1="172" y1="180" x2="308" y2="180" />
+			<line x1="332" y1="180" x2="468" y2="180" />
+		</g>
+		<g stroke-width="5" stroke-opacity="0.92">
+			<line x1="320" y1="32" x2="320" y2="92" />
+			<line x1="320" y1="268" x2="320" y2="328" />
+			<line x1="172" y1="180" x2="232" y2="180" />
+			<line x1="408" y1="180" x2="468" y2="180" />
+		</g>
+	</g>
+	<g fill="#0a0d15" opacity="0.85">
+		<circle cx="290" cy="180" r="2.4" />
+		<circle cx="262" cy="180" r="2" />
+		<circle cx="350" cy="180" r="2.4" />
+		<circle cx="378" cy="180" r="2" />
+		<circle cx="320" cy="150" r="2.4" />
+		<circle cx="320" cy="122" r="2" />
+		<circle cx="320" cy="210" r="2.4" />
+		<circle cx="320" cy="238" r="2" />
+	</g>
+</svg>

@@ -1,0 +1,9 @@
+/* 点靶：舞台本身就是靶场，光标用系统十字准星，零延迟 */
+
+.stage {
+	cursor: crosshair;
+}
+
+.stage.is-over {
+	cursor: default;
+}

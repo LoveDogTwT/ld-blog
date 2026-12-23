@@ -9,7 +9,7 @@ export type Difficulty = "basic" | "normal" | "hard" | "master";
 export interface OnsetEvent {
 	/** 相对歌曲开头的秒数 */
 	time: number;
-	/** 归一化起音强度，0 ~ 1.2 左右 */
+	/** 归一化起音强度，多频带同时起音时可大于 1 */
 	strength: number;
 	low: number;
 	mid: number;
@@ -46,7 +46,7 @@ export interface ChartNote {
 export interface ChartRating {
 	/** 1.0 ~ 15.0，步进 0.5 */
 	value: number;
-	/** 密度分（物量 / 有效时长） */
+	/** 平均密度和繁忙段密度分 */
 	density: number;
 	/** BPM 分 */
 	bpm: number;
@@ -54,7 +54,7 @@ export interface ChartRating {
 	duration: number;
 	/** 键型丰富度分 */
 	patterns: number;
-	/** 可玩性扣分（越不顺手越高） */
+	/** 同指快速连打的额外负担 */
 	playability: number;
 }
 
@@ -68,6 +68,8 @@ export interface Chart {
 	holdCount: number;
 	/** 有效段落的每秒音符数 */
 	nps: number;
+	/** 任意连续一秒内最多需要按下的键数 */
+	peakNps: number;
 	/** 检测到的起音数量，用于展示分析质量 */
 	onsetCount: number;
 	/** 综合难度系数，1.0 ~ 15.0，0.5 一档 */

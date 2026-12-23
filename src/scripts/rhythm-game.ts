@@ -399,10 +399,10 @@ export function mountRhythmGame(root: HTMLElement): MountedRhythmGame {
 		chartBpm.textContent = String(Math.round(chart.bpm));
 		chartNotes.textContent = String(chart.notes.length);
 		chartHolds.textContent = String(chart.holdCount);
-		chartNps.textContent = chart.nps.toFixed(1);
+		chartNps.textContent = `${chart.nps.toFixed(1)} / ${chart.peakNps}`;
 		chartRating.textContent = `Lv.${chart.rating.toFixed(1)}`;
 		chartRating.title =
-			"难度系数综合时长、物量、BPM、键型丰富度与可玩性计算";
+			"按平均密度、繁忙段密度、BPM、时长、和弦、长条与同指连打估算";
 		analysisNote.textContent = `${chart.onsetCount} 个起音`;
 		readyDuration.textContent = formatTime(chart.duration);
 		readyBpm.textContent = String(Math.round(chart.bpm));

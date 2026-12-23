@@ -1,0 +1,3893 @@
+/* ══════════════════════════════════════════════════════════════════
+   现代主义 · 包豪斯包装主题
+   ──────────────────────────────────────────────────────────────────
+   设计要点：米白纸张 + 墨黑粗线 + 红/黄/蓝三原色，零圆角、硬投影、
+   严格网格、粗壮无衬线字体与对角线构图，带苏联构成主义海报气质。
+   所有规则都挂在 html[data-theme-pack="bauhaus"] 下，默认主题零改动。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 设计令牌 ───────────────────────────────────────────────── */
+html[data-theme-pack="bauhaus"] {
+	--bh-paper: #f2e9d8;
+	--bh-paper-deep: #e9dcc5;
+	--bh-card: #f8f1e3;
+	--bh-ink: #151515;
+	--bh-muted: #5f574b;
+	--bh-red: #d7261e;
+	--bh-yellow: #f2b705;
+	--bh-blue: #1f4e9a;
+	--bh-shadow: #151515;
+	--bh-on-accent: #fff8ea;
+
+	--primary: #d7261e;
+	--page-bg: #f2e9d8;
+	--card-bg: #f8f1e3;
+	--card-bg-transparent: rgba(248, 241, 227, 0.94);
+	--btn-content: #151515;
+	--btn-regular-bg: #eadfcb;
+	--btn-regular-bg-hover: #e0d2b8;
+	--btn-regular-bg-active: #d4c3a5;
+	--btn-plain-bg-hover: #e9dcc5;
+	--btn-plain-bg-active: #dfcfb2;
+	--btn-card-bg-hover: #efe3cd;
+	--btn-card-bg-active: #e5d6bc;
+	--deep-text: #151515;
+	--title-active: #b71f18;
+	--line-divider: rgba(21, 21, 21, 0.24);
+	--line-color: rgba(21, 21, 21, 0.3);
+	--meta-divider: rgba(21, 21, 21, 0.42);
+	--content-meta: #5f574b;
+	--inline-code-bg: #eadfcb;
+	--inline-code-color: #b71f18;
+	--selection-bg: #f2b705;
+	--codeblock-bg: #f4ecdc;
+	--codeblock-topbar-bg: #151515;
+	--license-block-bg: #eadfcb;
+	--link-underline: #d7261e;
+	--link-hover: #f2b705;
+	--link-active: #e9b400;
+	--float-panel-bg: #f8f1e3;
+	--toc-badge-bg: #f2b705;
+	--toc-btn-hover: #eadfcb;
+	--toc-btn-active: #dfcfb2;
+	--toc-item-active: #d7261e;
+	--radius-large: 0rem;
+	--radius-std: 0rem;
+	--r-xs: 0rem;
+	--r-sm: 0rem;
+	--r-md: 0rem;
+	--r-lg: 0rem;
+	--r-xl: 0rem;
+	--shadow-soft: 4px 4px 0 #151515;
+	--shadow-lift: 7px 7px 0 #151515;
+	--candy-pink: #d7261e;
+	--candy-sky: #1f4e9a;
+	--candy-butter: #f2b705;
+	--candy-mint: #151515;
+	--candy-lav: #151515;
+	--ease-spring: cubic-bezier(0.2, 0.9, 0.2, 1);
+	--ease-soft: cubic-bezier(0.77, 0, 0.18, 1);
+	--font-display:
+		"Aigo Barlow Condensed", "Aigo Jost", "PingFang SC",
+		"Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+	--font-sans:
+		"Aigo Jost", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+		system-ui, sans-serif;
+	--nav-bg: #f8f1e3;
+	--nav-radius: 0rem;
+	--nav-shadow: 4px 4px 0 #151515;
+	--panel-bg: #f8f1e3;
+	--panel-blur: none;
+	--fab-button-size: 3rem;
+}
+
+html.dark[data-theme-pack="bauhaus"] {
+	--bh-paper: #141414;
+	--bh-paper-deep: #1d1c1a;
+	--bh-card: #1c1b19;
+	--bh-ink: #f2e9d8;
+	--bh-muted: #b7ac98;
+	--bh-red: #f04a3e;
+	--bh-yellow: #f5c518;
+	--bh-blue: #5c8ee0;
+	--bh-shadow: #000000;
+	--bh-on-accent: #fff8ea;
+
+	--primary: #f04a3e;
+	--page-bg: #141414;
+	--card-bg: #1c1b19;
+	--card-bg-transparent: rgba(28, 27, 25, 0.94);
+	--btn-content: #f2e9d8;
+	--btn-regular-bg: #292723;
+	--btn-regular-bg-hover: #33302b;
+	--btn-regular-bg-active: #3d3933;
+	--btn-plain-bg-hover: #292723;
+	--btn-plain-bg-active: #33302b;
+	--btn-card-bg-hover: #25231f;
+	--btn-card-bg-active: #2e2b26;
+	--deep-text: #f2e9d8;
+	--title-active: #ff7a6f;
+	--line-divider: rgba(242, 233, 216, 0.24);
+	--line-color: rgba(242, 233, 216, 0.3);
+	--meta-divider: rgba(242, 233, 216, 0.42);
+	--content-meta: #b7ac98;
+	--inline-code-bg: #292723;
+	--inline-code-color: #f5c518;
+	--selection-bg: #f2b705;
+	--codeblock-bg: #161615;
+	--codeblock-topbar-bg: #0c0c0b;
+	--license-block-bg: #1a1917;
+	--link-underline: #f04a3e;
+	--link-hover: #f5c518;
+	--link-active: #f5c518;
+	--float-panel-bg: #1c1b19;
+	--toc-badge-bg: #f2b705;
+	--toc-btn-hover: #292723;
+	--toc-btn-active: #33302b;
+	--toc-item-active: #f04a3e;
+	--shadow-soft: 4px 4px 0 #000000;
+	--shadow-lift: 7px 7px 0 #000000;
+	--candy-pink: #f04a3e;
+	--candy-sky: #5c8ee0;
+	--candy-butter: #f5c518;
+	--candy-mint: #f2e9d8;
+	--candy-lav: #f2e9d8;
+	--nav-bg: #1c1b19;
+	--nav-shadow: 4px 4px 0 #000000;
+	--panel-bg: #1c1b19;
+}
+
+/* 拉丁与数字走几何无衬线，中文回退到系统黑体（拒绝圆体） */
+html[data-theme-pack="bauhaus"] body {
+	font-family:
+		"Aigo Jost", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+		system-ui, sans-serif;
+	letter-spacing: 0.005em;
+}
+
+html[data-theme-pack="bauhaus"] ::selection {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] :is(h1, h2, h3, h4, h5, h6) {
+	font-family: var(--font-display);
+	font-weight: 800;
+	letter-spacing: 0.005em;
+}
+
+/* 方角：清除硬编码的圆角工具类（保留圆形） */
+html[data-theme-pack="bauhaus"] :is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-\[var\(--radius-large\)\]) {
+	border-radius: 0 !important;
+}
+
+html[data-theme-pack="bauhaus"] .card-base,
+html[data-theme-pack="bauhaus"] .card-base-transparent {
+	border-radius: 0 !important;
+}
+
+/* ── 2. 全站背景：纸张网格与构成主义色块 ─────────────────────── */
+html[data-theme-pack="bauhaus"] body {
+	background-color: transparent;
+}
+
+html[data-theme-pack="bauhaus"] body::before {
+	background-color: #f2e9d8;
+	background-image:
+		linear-gradient(rgba(21, 21, 21, 0.07) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(21, 21, 21, 0.07) 1px, transparent 1px),
+		linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.22),
+			transparent 42%,
+			rgba(180, 150, 100, 0.1)
+		),
+		linear-gradient(180deg, #f4ecdc 0%, #efe4d0 100%);
+	background-size: 52px 52px, 52px 52px, auto, auto;
+}
+
+html.dark[data-theme-pack="bauhaus"] body::before {
+	background-color: #141414;
+	background-image:
+		linear-gradient(rgba(242, 233, 216, 0.055) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(242, 233, 216, 0.055) 1px, transparent 1px),
+		linear-gradient(180deg, #171716 0%, #121211 100%);
+	background-size: 52px 52px, 52px 52px, auto;
+}
+
+html[data-theme-pack="bauhaus"] body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		radial-gradient(
+			circle at 96% 4%,
+			transparent 0 128px,
+			rgba(215, 38, 30, 0.16) 129px 262px,
+			transparent 263px
+		),
+		linear-gradient(
+			122deg,
+			transparent 0 74%,
+			rgba(31, 78, 154, 0.12) 74% 87%,
+			transparent 87% 100%
+		),
+		radial-gradient(
+			circle at 2% 92%,
+			transparent 0 80px,
+			rgba(242, 183, 5, 0.32) 81px 160px,
+			transparent 161px
+		);
+	background-attachment: fixed;
+}
+
+html.dark[data-theme-pack="bauhaus"] body::after {
+	background-image:
+		radial-gradient(
+			circle at 96% 4%,
+			transparent 0 128px,
+			rgba(240, 74, 62, 0.18) 129px 262px,
+			transparent 263px
+		),
+		linear-gradient(
+			122deg,
+			transparent 0 74%,
+			rgba(92, 142, 224, 0.12) 74% 87%,
+			transparent 87% 100%
+		),
+		radial-gradient(
+			circle at 2% 92%,
+			transparent 0 80px,
+			rgba(245, 197, 24, 0.1) 81px 160px,
+			transparent 161px
+		);
+}
+
+/* ── 3. 通用组件 ───────────────────────────────────────────────── */
+html[data-theme-pack="bauhaus"] :where(a, button, input, [tabindex]):focus-visible {
+	outline: 3px solid var(--bh-red);
+	outline-offset: 3px;
+}
+
+/* 卡片：粗黑边 + 零圆角 + 硬投影 */
+html[data-theme-pack="bauhaus"].enable-card-border .card-base,
+html[data-theme-pack="bauhaus"] .enable-card-border .card-base,
+html[data-theme-pack="bauhaus"] .card-base {
+	border: 2px solid var(--bh-ink) !important;
+	border-radius: 0 !important;
+	background: var(--card-bg) !important;
+	box-shadow: 5px 5px 0 var(--bh-shadow) !important;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+html[data-theme-pack="bauhaus"] .btn-regular {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--btn-regular-bg);
+	color: var(--btn-content);
+	font-weight: 700;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+	transition:
+		transform 0.14s ease,
+		box-shadow 0.14s ease,
+		background 0.14s ease;
+}
+
+html[data-theme-pack="bauhaus"] .btn-regular:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	transform: translate(-1px, -1px);
+}
+
+html[data-theme-pack="bauhaus"] .btn-plain {
+	border-radius: 0;
+	color: var(--deep-text);
+}
+
+html[data-theme-pack="bauhaus"] .btn-plain:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .tag-chip {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .tag-chip:hover {
+	background: var(--bh-red);
+	color: var(--bh-on-accent);
+}
+
+html[data-theme-pack="bauhaus"] .link {
+	border-radius: 0;
+}
+
+/* 浮动面板 */
+html[data-theme-pack="bauhaus"] .float-panel {
+	border: 2px solid var(--bh-ink) !important;
+	border-radius: 0 !important;
+	background: var(--float-panel-bg) !important;
+	box-shadow: 7px 7px 0 var(--bh-shadow) !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+
+html[data-theme-pack="bauhaus"] #display-setting {
+	width: 21rem;
+	padding-top: 0.75rem;
+	padding-bottom: 0.9rem;
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .pack-option {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .pack-option:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+	transform: translate(-1px, -1px);
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .pack-option.is-active {
+	border-color: var(--bh-ink);
+	background: var(--bh-red);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .pack-option.is-active .pack-text strong {
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .pack-option.is-active .pack-text small {
+	color: rgba(255, 248, 234, 0.82);
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .pack-option.is-active .pack-check {
+	color: #f2b705;
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .font-bold.text-lg {
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+html[data-theme-pack="bauhaus"] #display-setting .slider {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .dropdown-content {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--float-panel-bg);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .dropdown-item {
+	border-radius: 0;
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .dropdown-item:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+/* 搜索面板 */
+html[data-theme-pack="bauhaus"] #search-panel {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--float-panel-bg);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] #search-panel input {
+	color: var(--deep-text);
+}
+
+/* 进度条 */
+html[data-theme-pack="bauhaus"] #page-progress-bar {
+	height: 6px;
+	background: linear-gradient(
+		90deg,
+		var(--bh-red) 0 55%,
+		var(--bh-yellow) 55% 80%,
+		var(--bh-blue) 80%
+	);
+	box-shadow: none;
+}
+
+/* 悬浮按钮 / TOC */
+html[data-theme-pack="bauhaus"] .floating-btn {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .floating-btn:hover {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .floating-toc-panel {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .floating-toc-item {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .floating-toc-item:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .floating-toc-badge {
+	border-radius: 0;
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .toc-item {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .toc-badge,
+html[data-theme-pack="bauhaus"] .toc-badge-index {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .toc-active-indicator {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .toc-badge-dot {
+	border-radius: 0;
+	background: var(--bh-red);
+}
+
+/* 导航栏 */
+html[data-theme-pack="bauhaus"] #navbar > div {
+	border: 2px solid var(--bh-ink) !important;
+	border-radius: 0 !important;
+	background: var(--nav-bg) !important;
+	box-shadow: 4px 4px 0 var(--bh-shadow) !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+
+html[data-theme-pack="bauhaus"] #navbar-links-container a {
+	border-radius: 0;
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+html[data-theme-pack="bauhaus"] #navbar-links-container a:hover {
+	color: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] #navbar a[aria-current="page"] {
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] #navbar a[aria-current="page"]::before {
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	transform: scale(1);
+}
+
+html[data-theme-pack="bauhaus"] #navbar .btn-plain {
+	border-radius: 0;
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] #navbar .btn-plain:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+/* 页脚 */
+html[data-theme-pack="bauhaus"] .footer > .h-px {
+	height: 4px;
+	background: var(--bh-ink) !important;
+}
+
+html[data-theme-pack="bauhaus"] .footer > .rounded-2xl {
+	border: 2px solid var(--bh-ink) !important;
+	border-radius: 0 !important;
+	background: var(--bh-card);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .footer {
+	font-family: "Aigo Jost", var(--font-sans);
+	letter-spacing: 0.02em;
+}
+
+/* 子页外壳与页头 */
+html[data-theme-pack="bauhaus"] #content-wrapper[data-page-type="sub"] {
+	padding: 1rem 0.75rem 1.6rem;
+	border: none;
+	border-radius: 0;
+	background-color: transparent;
+	background-image: none;
+}
+
+html[data-theme-pack="bauhaus"] #content-wrapper[data-page-type="sub"]::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .subpage-hero {
+	margin: 0.2rem 0 1.4rem;
+	padding-bottom: 0.9rem;
+	border-bottom: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .subpage-hero h1 {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	color: var(--bh-ink);
+	font-family: var(--font-display);
+	font-size: clamp(2.5rem, 5vw, 3.8rem);
+	font-weight: 900;
+	letter-spacing: 0.005em;
+	line-height: 0.95;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .subpage-hero h1::before {
+	content: "";
+	display: block;
+	flex: none;
+	width: 0.8rem;
+	height: 0.8em;
+	background: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] .subpage-hero h1::after {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] #content-wrapper[data-page-type="sub"] .card-base {
+	border: 2px solid var(--bh-ink) !important;
+	border-radius: 0 !important;
+	background: var(--card-bg) !important;
+	box-shadow: 5px 5px 0 var(--bh-shadow) !important;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+html[data-theme-pack="bauhaus"] #content-wrapper[data-page-type="sub"] .card-base h1,
+html[data-theme-pack="bauhaus"] .card-base h1 {
+	font-family: var(--font-display);
+	font-weight: 900;
+	letter-spacing: 0.005em;
+}
+
+html[data-theme-pack="bauhaus"] .card-base h1::before {
+	width: 0.42rem !important;
+	border-radius: 0 !important;
+	background: var(--bh-red) !important;
+	transform: translateY(-50%) !important;
+}
+
+/* 分类条 / 归档 */
+html[data-theme-pack="bauhaus"] .category-pill {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .category-pill:hover {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .category-pill[data-active] {
+	border-color: var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .category-divider {
+	background: var(--bh-ink);
+	width: 2px;
+}
+
+html[data-theme-pack="bauhaus"] .dash-line::before {
+	border-left: 2px solid var(--bh-ink);
+}
+
+/* 文章正文 */
+html[data-theme-pack="bauhaus"] .custom-md :is(h1, h2, h3, h4) {
+	color: var(--deep-text);
+	font-family: var(--font-display);
+	font-weight: 900;
+	letter-spacing: 0.005em;
+}
+
+html[data-theme-pack="bauhaus"] .custom-md h2 {
+	padding-bottom: 0.3rem;
+	border-bottom: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .custom-md a:not(.no-styling) {
+	border-radius: 0;
+	color: var(--bh-red);
+	text-decoration-style: solid;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+html.dark[data-theme-pack="bauhaus"] .custom-md a:not(.no-styling) {
+	color: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .custom-md a:not(.no-styling):hover {
+	background: var(--bh-yellow);
+	border-bottom: 2px solid var(--bh-ink);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .custom-md blockquote {
+	border-left: 6px solid var(--bh-red);
+	border-radius: 0;
+	background: var(--bh-paper-deep);
+	padding-left: 1rem;
+}
+
+html[data-theme-pack="bauhaus"] .custom-md blockquote::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .custom-md code {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .custom-md :is(table, th, td) {
+	border: 1.5px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .custom-md th {
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+html[data-theme-pack="bauhaus"] .custom-md .expressive-code {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .custom-md img {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+}
+
+/* 友链 */
+html[data-theme-pack="bauhaus"] .filter-tag {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .filter-tag.active {
+	border-color: var(--bh-ink);
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] #friend-search {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .friend-card {
+	border: 2px solid var(--bh-ink) !important;
+	border-radius: 0 !important;
+	background: var(--bh-card) !important;
+	box-shadow: 4px 4px 0 var(--bh-shadow) !important;
+}
+
+html[data-theme-pack="bauhaus"] .friend-card:hover {
+	border-color: var(--bh-ink) !important;
+	box-shadow: 7px 7px 0 var(--bh-shadow) !important;
+	transform: translate(-3px, -3px) !important;
+}
+
+html[data-theme-pack="bauhaus"] .friend-card .rounded-xl {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .friend-card .rounded-lg,
+html[data-theme-pack="bauhaus"] .friend-card .rounded-md {
+	border-radius: 0;
+}
+
+/* 关于页游戏卡片 */
+html[data-theme-pack="bauhaus"] .game-links {
+	padding: 1.6rem 1.8rem;
+}
+
+html[data-theme-pack="bauhaus"] .game-links h2 {
+	font-family: var(--font-display);
+	font-weight: 900;
+	color: var(--deep-text);
+}
+
+html[data-theme-pack="bauhaus"] .game-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .game-card:hover {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+	transform: translate(-2px, -2px);
+}
+
+html[data-theme-pack="bauhaus"] .game-card:hover .game-name,
+html[data-theme-pack="bauhaus"] .game-card:hover .game-arrow {
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .game-icon {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: none;
+}
+
+/* ── 4. 首页 ───────────────────────────────────────────────────── */
+html[data-theme-pack="bauhaus"] .site-home {
+	--surface: #f8f1e3;
+	--surface-soft: #efe4d0;
+	--ink: #151515;
+	--muted: #5f574b;
+	--line: rgba(21, 21, 21, 0.28);
+	--blue: #d7261e;
+	--font-display:
+		"Aigo Barlow Condensed", "Aigo Jost", "PingFang SC",
+		"Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+	--card-fill: #f8f1e3;
+	counter-reset: bh-sec;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home {
+	--surface: #1c1b19;
+	--surface-soft: #25231f;
+	--ink: #f2e9d8;
+	--muted: #b7ac98;
+	--line: rgba(242, 233, 216, 0.26);
+	--blue: #f04a3e;
+	--card-fill: #1c1b19;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .eyebrow {
+	gap: 0.5rem;
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-size: 0.66rem;
+	font-weight: 800;
+	letter-spacing: 0.26em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .eyebrow-line {
+	width: 22px;
+	height: 3px;
+	border-radius: 0;
+	background: currentColor;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .eyebrow.light {
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .eyebrow.light .eyebrow-line {
+	background: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section {
+	position: relative;
+	padding: 4.6rem 0;
+	border-top: 3px solid var(--bh-ink);
+	counter-increment: bh-sec;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section-head {
+	position: relative;
+	padding-top: 1.45rem;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section > .section-head::before {
+	content: counter(bh-sec, decimal-leading-zero) " /";
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	color: var(--bh-red);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-size: 0.9rem;
+	font-weight: 800;
+	letter-spacing: 0.2em;
+	line-height: 1;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section-head h2 {
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: clamp(2rem, 3.6vw, 2.9rem);
+	font-weight: 900;
+	letter-spacing: 0.005em;
+	line-height: 1.1;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section-head h2 .dot {
+	color: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section-head h2::after {
+	content: "";
+	display: block;
+	width: 3.6rem;
+	height: 8px;
+	margin-top: 0.55rem;
+	background: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section-count {
+	padding: 0.28rem 0.65rem;
+	border: 1.5px solid var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-size: 0.82rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .section-sub {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+/* Hero */
+html[data-theme-pack="bauhaus"] .site-home .hero {
+	overflow: hidden;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-bg {
+	background: transparent;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-bg::before {
+	content: "";
+	position: absolute;
+	top: -12%;
+	right: 4%;
+	width: 30%;
+	height: 130%;
+	background: var(--bh-red);
+	opacity: 0.1;
+	transform: skewX(-14deg);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-bg::after {
+	content: "";
+	position: absolute;
+	left: -4%;
+	bottom: 6%;
+	width: 170px;
+	height: 170px;
+	border: 26px solid var(--bh-yellow);
+	border-radius: 50%;
+	opacity: 0.5;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-grid {
+	background-image:
+		linear-gradient(rgba(21, 21, 21, 0.1) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(21, 21, 21, 0.1) 1px, transparent 1px);
+	background-size: 52px 52px;
+	-webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 92%);
+	mask-image: linear-gradient(180deg, #000 30%, transparent 92%);
+	opacity: 0.85;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .hero-grid {
+	background-image:
+		linear-gradient(rgba(242, 233, 216, 0.08) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(242, 233, 216, 0.08) 1px, transparent 1px);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .aura,
+html[data-theme-pack="bauhaus"] .site-home .cloud,
+html[data-theme-pack="bauhaus"] .site-home .petal {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .cross {
+	width: 16px;
+	height: 16px;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .cross::before,
+html[data-theme-pack="bauhaus"] .site-home .cross::after {
+	background: var(--bh-ink);
+	opacity: 0.6;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-copy {
+	animation: bh-rise-in 0.55s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+@keyframes bh-rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(26px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-title {
+	color: var(--ink);
+	font-family: "Aigo Barlow Condensed", "Aigo Jost", var(--font-display);
+	font-size: clamp(5.2rem, 10.5vw, 9.2rem);
+	font-weight: 900;
+	letter-spacing: -0.005em;
+	line-height: 0.82;
+	text-transform: uppercase;
+	transform: none;
+	text-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-title::after {
+	content: "";
+	display: block;
+	width: 5.2rem;
+	height: 12px;
+	margin-top: 0.55rem;
+	background: linear-gradient(
+		90deg,
+		var(--bh-red) 0 55%,
+		var(--bh-ink) 55% 78%,
+		var(--bh-yellow) 78%
+	);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-title .dot {
+	color: var(--bh-red);
+	text-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-latin {
+	display: inline-block;
+	margin-top: 1rem;
+	padding: 0.18rem 0.55rem;
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-size: 0.64rem;
+	font-weight: 700;
+	letter-spacing: 0.26em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-tagline {
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: clamp(1.15rem, 1.6vw, 1.42rem);
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1.65;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-meta {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-handle {
+	padding: 0.28rem 0.7rem;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-handle:hover {
+	background: var(--bh-red);
+	color: #fff8ea;
+	transform: translate(-2px, -2px);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	font-family: var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	transform: none;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+	transition:
+		transform 0.14s ease,
+		box-shadow 0.14s ease,
+		background 0.14s ease,
+		color 0.14s ease;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn:active {
+	transform: translate(2px, 2px);
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn-primary {
+	border-color: var(--bh-ink);
+	background: var(--bh-red);
+	color: #fff8ea;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn-primary:hover {
+	background: var(--bh-red);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn-ghost {
+	border-color: var(--bh-ink);
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn-ghost:hover {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-data {
+	border-top: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stats dt {
+	color: var(--bh-red);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-size: 2.2rem;
+	font-weight: 900;
+	letter-spacing: 0.01em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stats dd {
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+	letter-spacing: 0.08em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stat {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stat:hover {
+	background: color-mix(in oklab, var(--bh-yellow) 28%, transparent);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stat.is-picked {
+	border-radius: 0;
+	background: color-mix(in oklab, var(--bh-yellow) 40%, transparent);
+	box-shadow: inset 0 0 0 2px var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stat.is-picked dt {
+	color: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-stat::after {
+	border-radius: 0;
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .recipe-bar {
+	height: 14px;
+	gap: 0;
+	border: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .recipe-bar span {
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* Hero 视觉：构成主义拼贴 */
+html[data-theme-pack="bauhaus"] .site-home .hero-visual {
+	animation: bh-rise-in 0.7s 0.1s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-visual::before {
+	content: "";
+	position: absolute;
+	z-index: 0;
+	top: 12%;
+	left: 14%;
+	width: 72%;
+	height: 72%;
+	border: 3px solid var(--bh-ink);
+	border-radius: 50%;
+	background: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .hero-visual::after {
+	content: "";
+	position: absolute;
+	z-index: 0;
+	right: 8%;
+	bottom: 12%;
+	width: 32%;
+	height: 32%;
+	border: 3px solid var(--bh-ink);
+	background: var(--bh-blue);
+	transform: rotate(14deg);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .orbit {
+	border-style: solid;
+	border-color: rgba(21, 21, 21, 0.3);
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .orbit {
+	border-color: rgba(242, 233, 216, 0.28);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .satellite {
+	width: 13px;
+	height: 13px;
+	margin: -6.5px 0 0 -6.5px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .satellite-alt {
+	width: 11px;
+	height: 11px;
+	margin: -5.5px 0 0 -5.5px;
+	background: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-glow {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-avatar {
+	padding: 0;
+	overflow: hidden;
+	border: 4px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 9px 9px 0 var(--bh-shadow);
+	transform: rotate(-1.5deg);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-avatar::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-avatar img {
+	border: none;
+	border-radius: 0;
+	background: var(--bh-card);
+	filter: contrast(1.04) saturate(0.92);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-flower {
+	width: 42px;
+	height: 42px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	animation: flower-bob 4.5s ease-in-out infinite;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-flower svg ellipse {
+	fill: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .stage-flower svg circle {
+	fill: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .chip {
+	gap: 0.35rem;
+	padding: 0.34rem 0.7rem 0.34rem 0.34rem;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	color: var(--ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .chip:hover {
+	rotate: 0deg;
+	scale: 1;
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	transform: translate(-2px, -2px);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .chip-icon {
+	width: 24px;
+	height: 24px;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--accent);
+	color: #fff;
+	font-size: 0.7rem;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .chip-icon {
+	background: var(--accent);
+	color: #fff;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .spark {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .scroll-hint {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.3em;
+}
+
+/* About */
+html[data-theme-pack="bauhaus"] .site-home .about-copy p {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .text-link {
+	padding: 0.4rem 0.85rem;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .text-link:hover {
+	background: var(--bh-red);
+	color: #fff8ea;
+	transform: translate(-2px, -2px);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .facts div {
+	border: 2px solid var(--bh-ink);
+	border-top: 9px solid var(--tone, var(--bh-red));
+	border-radius: 0;
+	background: var(--card-fill);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .facts div:hover {
+	border-color: var(--bh-ink);
+	border-top-color: var(--tone, var(--bh-red));
+	box-shadow: 7px 7px 0 var(--bh-shadow);
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .facts dt {
+	color: var(--muted);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.16em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .facts dt svg {
+	border-radius: 0;
+	background: color-mix(in oklab, var(--tone, var(--bh-red)) 26%, var(--bh-paper));
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .facts dd {
+	color: var(--ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .facts a {
+	color: var(--bh-red);
+}
+
+/* Find me */
+html[data-theme-pack="bauhaus"] .site-home .platform-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-fill);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-card::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-card:hover {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+	transform: translate(-2px, -2px);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-card:hover .platform-body strong,
+html[data-theme-pack="bauhaus"] .site-home .platform-card:hover .platform-arrow {
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-icon {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--accent);
+	color: #fff;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-card:hover .platform-icon {
+	background: #151515;
+	color: #f2e9d8;
+	transform: none;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .platform-icon {
+	background: var(--accent);
+	color: #fff;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-body strong {
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.02em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-arrow {
+	opacity: 0.7;
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .platform-card:hover .platform-arrow {
+	opacity: 1;
+	transform: translateX(2px);
+}
+
+/* Notes */
+html[data-theme-pack="bauhaus"] .site-home .note-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-fill);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-card:hover {
+	border-color: var(--bh-ink);
+	box-shadow: 7px 7px 0 var(--bh-shadow);
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-date {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-ink);
+	box-shadow: 3px 3px 0 var(--bh-red);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-day {
+	color: var(--bh-paper);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-month {
+	color: var(--bh-yellow);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-cat {
+	padding: 0.18rem 0.5rem;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	color: #fff8ea;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-card h3 {
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 1.3rem;
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-main p {
+	color: var(--muted);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-tags {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-go {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--ink);
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .note-card:hover .note-go {
+	border-radius: 0;
+	background: var(--bh-red);
+	color: #fff8ea;
+	transform: translate(-2px, -2px);
+}
+
+/* Projects */
+html[data-theme-pack="bauhaus"] .site-home .project-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-fill);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-card:hover {
+	border-color: var(--bh-ink);
+	box-shadow: 7px 7px 0 var(--bh-shadow);
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-card.is-contribution {
+	border: 2px dashed var(--bh-ink);
+	background: var(--card-fill);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-card.is-contribution:hover {
+	border-color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-cover {
+	border-bottom: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-cover.is-contribution {
+	border-bottom: 2px solid var(--bh-ink);
+	background: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-status {
+	padding: 0.24rem 0.55rem;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-status.is-active {
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-status.is-active::before {
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+	animation: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-status.is-past {
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-status.is-past::before {
+	border-radius: 0;
+	background: var(--bh-ink);
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .project-status {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-role {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.05em;
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-role::before {
+	width: 7px;
+	height: 7px;
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-role.is-organizer {
+	border-color: var(--bh-blue);
+	background: var(--bh-blue);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-role.is-staff {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-role.is-contributor {
+	border-color: var(--bh-ink);
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .project-role.is-organizer {
+	background: var(--bh-blue);
+	color: #fff8ea;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .project-role.is-staff {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .project-role.is-contributor {
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-body {
+	border-top: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-title-row strong {
+	font-family: var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-title-row small {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-desc {
+	color: var(--muted);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-tags {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-go {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--ink);
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-card:hover .project-go {
+	border-radius: 0;
+	background: var(--bh-red);
+	color: #fff8ea;
+	transform: translate(-2px, -2px);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-link {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-link:hover {
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-inset {
+	border: 2px solid var(--bh-card);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow:
+		0 0 0 2px var(--bh-ink),
+		6px 6px 0 rgba(0, 0, 0, 0.45);
+	transform: rotate(-2deg);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-inset img {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .project-empty {
+	border: 2px dashed var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-fill);
+}
+
+/* Travel */
+html[data-theme-pack="bauhaus"] .site-home .travel-hint {
+	color: var(--muted);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-fill);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-map {
+	background-color: #e9dcc5;
+	background-image:
+		linear-gradient(rgba(21, 21, 21, 0.12) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(21, 21, 21, 0.12) 1px, transparent 1px);
+	background-size: 40px 40px;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .travel-map {
+	background-color: #221f1b;
+	background-image:
+		linear-gradient(rgba(242, 233, 216, 0.1) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(242, 233, 216, 0.1) 1px, transparent 1px);
+	background-size: 40px 40px;
+}
+
+html[data-theme-pack="bauhaus"] .site-home
+	:is(
+		.travel-aurora,
+		.travel-radar,
+		.travel-sheen,
+		.travel-cloud,
+		.travel-doodle
+	) {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-map::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector {
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector .map-grid path {
+	stroke: rgba(21, 21, 21, 0.14);
+	animation: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector .map-land path {
+	fill: #f8f1e3;
+	stroke: var(--bh-ink);
+	stroke-width: 1.4;
+	vector-effect: non-scaling-stroke;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .travel-vector .map-land path {
+	fill: #2a2723;
+	stroke: #f2e9d8;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector .map-land-side path {
+	fill: #e0d2b9;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .travel-vector .map-land-side path {
+	fill: #221f1b;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector .map-coast path {
+	stroke: var(--bh-ink);
+	stroke-width: 2;
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .travel-vector .map-coast path {
+	stroke: #f2e9d8;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector .map-coast-side path {
+	stroke: rgba(21, 21, 21, 0.5);
+	stroke-linecap: butt;
+}
+
+html.dark[data-theme-pack="bauhaus"] .site-home .travel-vector .map-coast-side path {
+	stroke: rgba(242, 233, 216, 0.5);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector #landDots circle {
+	fill: rgba(21, 21, 21, 0.25);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-vector .map-land {
+	filter: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-glow {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-halo {
+	stroke: var(--bh-card);
+	stroke-width: 5;
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+	opacity: 1;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-line {
+	stroke: var(--bh-red);
+	stroke-width: 3;
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-flow {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-comet {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-branch-glow {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-branch-halo {
+	stroke: var(--bh-card);
+	stroke-width: 4;
+	stroke-linecap: butt;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-route-branch-line {
+	stroke: var(--bh-blue);
+	stroke-width: 2.4;
+	stroke-linecap: butt;
+	stroke-dasharray: none;
+	animation: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-plane {
+	fill: var(--bh-ink);
+	stroke: none;
+	filter: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-boat {
+	stroke: var(--bh-ink);
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-boat path:first-child {
+	fill: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-pin-dot {
+	width: 28px;
+	height: 28px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-pin-dot::after {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	animation: none;
+	opacity: 0;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-pin:hover .travel-pin-dot {
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-pin::after {
+	border: 1.5px solid var(--bh-paper);
+	border-radius: 0;
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-map-note {
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 800;
+	letter-spacing: 0.14em;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-map-disclaimer {
+	color: var(--muted);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-compass {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-side {
+	border-left: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-item {
+	border-bottom: 1.5px solid var(--line);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-num {
+	color: var(--bh-red);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-entry:hover {
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-entry:hover .travel-name,
+html[data-theme-pack="bauhaus"] .site-home .travel-entry:hover .travel-num,
+html[data-theme-pack="bauhaus"] .site-home .travel-entry:hover .travel-region,
+html[data-theme-pack="bauhaus"] .site-home .travel-entry:hover .travel-go,
+html[data-theme-pack="bauhaus"] .site-home .travel-entry:hover .travel-cityline {
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-region {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-go {
+	color: var(--bh-red);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-next {
+	border-top: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .travel-next-value {
+	color: var(--bh-red);
+	font-weight: 800;
+}
+
+/* Contact：红海报收尾 */
+html[data-theme-pack="bauhaus"] .site-home .contact-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: 9px 9px 0 var(--bh-shadow);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-card::before {
+	content: "";
+	position: absolute;
+	top: -70px;
+	right: -60px;
+	width: 230px;
+	height: 230px;
+	border: 30px solid rgba(21, 21, 21, 0.18);
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-card::after {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-glow {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-blob {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-dots {
+	right: 2rem;
+	bottom: 1.6rem;
+	width: 150px;
+	height: 84px;
+	background-image: radial-gradient(
+		rgba(21, 21, 21, 0.6) 1.6px,
+		transparent 2px
+	);
+	background-size: 12px 12px;
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-copy h2 {
+	color: #fff8ea;
+	font-family: var(--font-display);
+	font-weight: 900;
+	letter-spacing: 0.005em;
+	line-height: 1.25;
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-copy h2 .dot {
+	color: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn-light {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-weight: 800;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .btn-light:hover {
+	background: #fff8ea;
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .social-dot {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: #fff8ea;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .social-dot:hover {
+	background: var(--bh-yellow);
+	transform: translate(-2px, -2px);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .site-home .contact-note {
+	color: var(--muted);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 600;
+}
+
+/* 首页/子页滚动入场：像印刷机压印，带裁切揭示
+ * 注意：裁切动画不能常驻在观测元素上——clip-path 会把元素自身的
+ * IntersectionObserver 可见面积裁成 0，导致 is-revealed 永远不触发、内容空白。
+ * 因此初始隐藏只用 opacity/transform，裁切只在入场动画播放期间生效。 */
+html.reveal-ready[data-theme-pack="bauhaus"] [data-reveal] {
+	opacity: 0;
+	transform: translateY(22px);
+	transition:
+		opacity 0.25s ease,
+		transform 0.55s cubic-bezier(0.77, 0, 0.18, 1);
+	transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.reveal-ready[data-theme-pack="bauhaus"] [data-reveal].is-revealed {
+	opacity: 1;
+	transform: translateY(0);
+	animation: bh-reveal-wipe 0.62s cubic-bezier(0.77, 0, 0.18, 1);
+	animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes bh-reveal-wipe {
+	from {
+		clip-path: inset(0 0 100% 0);
+	}
+	to {
+		clip-path: inset(-30px -30px -30px -30px);
+	}
+}
+
+/* ── 5. 子页：企划 / 作品 / 旅行 / 音游 / 隐藏页 ──────────────── */
+/* 企划页 */
+html[data-theme-pack="bauhaus"] .project-group + .project-group {
+	margin-top: 3rem;
+}
+
+html[data-theme-pack="bauhaus"] .project-group-head {
+	padding-bottom: 0.7rem;
+	border-bottom: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .project-group-head h2 {
+	font-family: var(--font-display);
+	font-weight: 900;
+	color: var(--deep-text);
+}
+
+html[data-theme-pack="bauhaus"] .project-group-count {
+	padding: 0.18rem 0.55rem;
+	border: 1.5px solid var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 800;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .project-feature,
+html[data-theme-pack="bauhaus"] .project-staff,
+html[data-theme-pack="bauhaus"] .project-contribution {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-bg);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .project-feature:hover,
+html[data-theme-pack="bauhaus"] .project-staff:hover {
+	border-color: var(--bh-ink);
+	box-shadow: 8px 8px 0 var(--bh-shadow);
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .project-feature-cover,
+html[data-theme-pack="bauhaus"] .project-staff-cover {
+	border-bottom: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .project-feature-title strong,
+html[data-theme-pack="bauhaus"] .project-staff-title strong,
+html[data-theme-pack="bauhaus"] .project-contribution-body h3 {
+	font-family: var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .project-feature-go {
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .project-feature .project-role,
+html[data-theme-pack="bauhaus"] .project-staff .project-role,
+html[data-theme-pack="bauhaus"] .project-contribution .project-role {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .project-contribution-media {
+	border-right: 2px solid var(--bh-ink);
+	background: var(--bh-paper-deep);
+}
+
+html[data-theme-pack="bauhaus"] .project-contribution-figure {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .project-contribution-label {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+/* 作品页 */
+html[data-theme-pack="bauhaus"] .work-group-head {
+	padding-bottom: 0.7rem;
+	border-bottom: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .work-group-head h2 {
+	font-family: var(--font-display);
+	font-weight: 900;
+	color: var(--deep-text);
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .work-group-icon {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .work-group-count {
+	padding: 0.18rem 0.55rem;
+	border: 1.5px solid var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 800;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .work-card {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-bg);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .work-card:hover {
+	border-color: var(--bh-ink);
+	box-shadow: 8px 8px 0 var(--bh-shadow);
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .work-media {
+	border-right: 2px solid var(--bh-ink);
+	background:
+		linear-gradient(
+			135deg,
+			color-mix(in oklab, var(--work-accent) 26%, var(--bh-card)),
+			var(--bh-card) 70%
+		);
+}
+
+html[data-theme-pack="bauhaus"] .work-media::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .work-media::after {
+	border-radius: 50%;
+	background: color-mix(in oklab, var(--work-accent) 26%, transparent);
+	filter: none;
+	opacity: 0.5;
+}
+
+html[data-theme-pack="bauhaus"] .work-window {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .work-card:hover .work-window {
+	transform: translate(-2px, -2px);
+}
+
+html[data-theme-pack="bauhaus"] .work-window-bar {
+	border-bottom: 2px solid var(--bh-ink);
+	background: var(--bh-paper-deep);
+}
+
+html[data-theme-pack="bauhaus"] .work-window-bar span {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .work-badge {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	color: #fff8ea;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .work-heading h3 {
+	font-family: var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .work-version,
+html[data-theme-pack="bauhaus"] .work-status,
+html[data-theme-pack="bauhaus"] .work-tag {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .work-btn {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .work-btn.is-primary {
+	background: var(--bh-red);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .work-btn:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+	transform: translate(-2px, -2px);
+	box-shadow: 5px 5px 0 var(--bh-shadow);
+}
+
+/* 旅行相册页 */
+html[data-theme-pack="bauhaus"] .album-index {
+	gap: 0.85rem;
+}
+
+html[data-theme-pack="bauhaus"] .album-place {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .album-place:hover {
+	border-color: var(--bh-ink);
+	box-shadow: 7px 7px 0 var(--bh-shadow);
+	transform: translate(-3px, -3px);
+}
+
+html[data-theme-pack="bauhaus"] .album-place-count {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .album-place-num {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	font-size: 0.8rem;
+	color: #fff8ea;
+	text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme-pack="bauhaus"] .album-place-copy strong {
+	font-family: var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .album-section {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--card-bg);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .album-banner {
+	background: linear-gradient(120deg, var(--bh-blue), var(--bh-red));
+	border-bottom: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .album-banner-num {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	font-size: 1.7rem;
+	color: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .album-banner-copy h2 {
+	font-family: var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .album-city {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .album-photo {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .album-photo:hover img {
+	filter: contrast(1.05);
+}
+
+/* 音游页：外壳跟随海报风格，内屏保持深色可读 */
+html[data-theme-pack="bauhaus"] .beat-page {
+	--beat-blue: #d7261e;
+	--beat-blue-strong: #b71f18;
+	--beat-radius: 0px;
+	--beat-card: var(--card-bg);
+	--beat-ink: var(--deep-text);
+	--beat-line: var(--line-divider);
+	--beat-muted: var(--content-meta);
+}
+
+html.dark[data-theme-pack="bauhaus"] .beat-page {
+	--beat-blue: #f04a3e;
+	--beat-blue-strong: #ff7a6f;
+}
+
+html[data-theme-pack="bauhaus"] .beat-hero {
+	padding-bottom: 0.8rem;
+	border-bottom: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-hero .subpage-hero {
+	border-bottom: none;
+	padding-bottom: 0;
+	margin-bottom: 0.6rem;
+}
+
+html[data-theme-pack="bauhaus"] .beat-hero-mark {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-console {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-window-bar {
+	border-bottom: 2px solid var(--bh-ink);
+	background: var(--bh-paper-deep);
+}
+
+html[data-theme-pack="bauhaus"] .beat-window-dots i {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .beat-window-title {
+	font-family: var(--font-display);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .beat-window-title em {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .beat-primary {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	color: #fff8ea;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-primary:hover {
+	background: var(--bh-red);
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 var(--bh-shadow);
+}
+
+/* 隐藏页 swisrola */
+html[data-theme-pack="bauhaus"] .sw-page {
+	--surface: #f8f1e3;
+	--surface-soft: #efe4d0;
+	--ink: #151515;
+	--muted: #5f574b;
+	--line: rgba(21, 21, 21, 0.28);
+	--blue: #d7261e;
+	--blue-ink: #b71f18;
+	--btn: #d7261e;
+	--pink: #f2b705;
+	--pink-ink: #8a6a00;
+	--seal: #d7261e;
+	--gold: #f2b705;
+}
+
+html.dark[data-theme-pack="bauhaus"] .sw-page {
+	--surface: #1c1b19;
+	--surface-soft: #25231f;
+	--ink: #f2e9d8;
+	--muted: #b7ac98;
+	--line: rgba(242, 233, 216, 0.24);
+	--blue-ink: #ff7a6f;
+	--pink-ink: #f5c518;
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .title {
+	font-family: var(--font-display);
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .btn {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .stage-avatar {
+	border-radius: 0;
+	border: 3px solid var(--bh-ink);
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .stage-avatar img {
+	border-radius: 0;
+}
+
+/* ── 6. 首页开场：构成主义海报 ─────────────────────────────────── */
+html[data-theme-pack="bauhaus"] .page-intro {
+	background:
+		linear-gradient(rgba(21, 21, 21, 0.08) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(21, 21, 21, 0.08) 1px, transparent 1px),
+		#f2e9d8;
+	background-size: 56px 56px, 56px 56px, auto;
+	animation: bh-curtain-out 0.68s cubic-bezier(0.77, 0, 0.18, 1) 2.45s
+		forwards;
+}
+
+@keyframes bh-curtain-out {
+	0% {
+		clip-path: inset(0 0 0 0);
+	}
+	100% {
+		clip-path: inset(0 0 100% 0);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .page-intro::before {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .page-intro
+	:is(
+		.page-intro-sun,
+		.page-intro-blob,
+		.page-intro-cloud,
+		.page-intro-petal,
+		.page-intro-sweep,
+		.page-intro-scan,
+		.page-intro-pulse,
+		.page-intro-dots,
+		.page-intro-geo,
+		.page-intro-code,
+		.page-intro-terminal,
+		.page-intro-paw-trail,
+		.page-intro-network,
+		.page-intro-spark
+	) {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-stage {
+	position: relative;
+	z-index: 3;
+	gap: 0.85rem;
+	animation:
+		intro-stage-in 0.6s cubic-bezier(0.77, 0, 0.18, 1) both,
+		intro-stage-out 0.3s ease 2.2s forwards;
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-portrait
+	:is(
+		.page-intro-halo,
+		.page-intro-ticks,
+		.page-intro-orbit,
+		.page-intro-arc
+	) {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-portrait {
+	width: clamp(200px, 24vmin, 256px);
+	height: clamp(200px, 24vmin, 256px);
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-avatar {
+	padding: 0;
+	border: 5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 10px 10px 0 var(--bh-shadow);
+	animation: bh-avatar-in 0.55s cubic-bezier(0.77, 0, 0.18, 1) 0.1s both;
+}
+
+@keyframes bh-avatar-in {
+	from {
+		opacity: 0;
+		transform: translate(-14px, 14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-avatar img {
+	border: none;
+	border-radius: 0;
+	background: var(--bh-card);
+	filter: contrast(1.05) saturate(0.9);
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-flower {
+	right: -14px;
+	bottom: -10px;
+	width: clamp(38px, 4.2vmin, 44px);
+	height: clamp(38px, 4.2vmin, 44px);
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-flower svg ellipse {
+	fill: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-flower svg circle {
+	fill: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-word {
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", "Aigo Jost", var(--font-display);
+	font-size: clamp(2.2rem, 4vmin, 3.2rem);
+	font-weight: 900;
+	letter-spacing: 0.015em;
+	line-height: 0.9;
+	text-transform: uppercase;
+	text-shadow: 4px 4px 0 var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-bar {
+	width: clamp(190px, 19vw, 250px);
+	height: 10px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .page-intro-bar span {
+	border-radius: 0;
+	background: var(--bh-red);
+}
+
+/* 开场专属构成元素 */
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-rays {
+	position: absolute;
+	top: -18%;
+	right: -16%;
+	display: block;
+	width: 78vmin;
+	height: 78vmin;
+	background: repeating-conic-gradient(
+		from 0deg,
+		rgba(21, 21, 21, 0.28) 0deg 1.4deg,
+		transparent 1.4deg 9deg
+	);
+	-webkit-mask-image: radial-gradient(circle, #000 0 55%, transparent 72%);
+	mask-image: radial-gradient(circle, #000 0 55%, transparent 72%);
+	animation: intro-spin 40s linear infinite;
+	z-index: 0;
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-circle {
+	position: absolute;
+	top: 9%;
+	right: 8%;
+	display: block;
+	width: 34vmin;
+	height: 34vmin;
+	border: 5px solid var(--bh-ink);
+	border-radius: 50%;
+	background: var(--bh-yellow);
+	z-index: 1;
+	opacity: 0;
+	transform: scale(0.4);
+	animation: bh-pop-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 0.18s
+		forwards;
+}
+
+@keyframes bh-pop-in {
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-wedge {
+	position: absolute;
+	right: -4%;
+	bottom: -4%;
+	display: block;
+	width: 76%;
+	height: 82%;
+	background: var(--bh-red);
+	clip-path: polygon(100% 0, 100% 100%, 0 100%);
+	z-index: 1;
+	transform: translateX(105%);
+	animation: bh-wedge-in 0.72s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+@keyframes bh-wedge-in {
+	to {
+		transform: translateX(0);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-rect {
+	position: absolute;
+	display: block;
+	z-index: 1;
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-rect-a {
+	top: 15%;
+	left: 8%;
+	width: clamp(72px, 12vmin, 130px);
+	height: clamp(104px, 17vmin, 190px);
+	border: 4px solid var(--bh-ink);
+	background: var(--bh-blue);
+	animation: bh-slide-left 0.6s cubic-bezier(0.77, 0, 0.18, 1) 0.08s
+		both;
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-rect-b {
+	top: 22%;
+	left: 18%;
+	width: clamp(42px, 6.5vmin, 68px);
+	height: clamp(42px, 6.5vmin, 68px);
+	background: var(--bh-ink);
+	animation: bh-slide-left 0.6s cubic-bezier(0.77, 0, 0.18, 1) 0.16s
+		both;
+}
+
+@keyframes bh-slide-left {
+	from {
+		opacity: 0;
+		transform: translateX(-40px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-bar {
+	position: absolute;
+	display: block;
+	background: var(--bh-ink);
+	z-index: 2;
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-bar-a {
+	top: 0;
+	left: 0;
+	width: 14px;
+	height: 100%;
+	transform-origin: top;
+	animation: bh-bar-down 0.55s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+@keyframes bh-bar-down {
+	from {
+		transform: scaleY(0);
+	}
+	to {
+		transform: scaleY(1);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-bar-b {
+	right: 0;
+	bottom: 12%;
+	width: 46%;
+	height: 14px;
+	transform-origin: right;
+	animation: bh-bar-left 0.55s cubic-bezier(0.77, 0, 0.18, 1) 0.16s
+		both;
+}
+
+@keyframes bh-bar-left {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-type {
+	position: absolute;
+	left: 5.5%;
+	bottom: 9.5%;
+	display: block;
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-size: clamp(3rem, 8.6vw, 7.6rem);
+	font-weight: 900;
+	letter-spacing: 0.01em;
+	line-height: 0.8;
+	text-transform: uppercase;
+	z-index: 4;
+	overflow: hidden;
+	animation: bh-type-in 0.65s cubic-bezier(0.77, 0, 0.18, 1) 0.2s both;
+}
+
+@keyframes bh-type-in {
+	from {
+		opacity: 0;
+		transform: translateY(30px);
+		clip-path: inset(100% 0 0 0);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .pack-intro-bauhaus .bh-type-sub {
+	bottom: 5%;
+	left: 5.8%;
+	padding-top: 0.35rem;
+	border-top: 2px solid var(--bh-ink);
+	color: var(--bh-red);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-size: 0.7rem;
+	font-weight: 800;
+	letter-spacing: 0.32em;
+	line-height: 1.2;
+	animation: bh-type-in 0.65s cubic-bezier(0.77, 0, 0.18, 1) 0.3s both;
+}
+
+/* ── 7. 入场动效统一 ─────────────────────────────────────────── */
+html[data-theme-pack="bauhaus"] .onload-animation {
+	animation-name: bh-onload-in;
+	animation-duration: 0.44s;
+	animation-timing-function: cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+@keyframes bh-onload-in {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+html[data-theme-pack="bauhaus"] .transition-main {
+	transition:
+		opacity 0.2s cubic-bezier(0.77, 0, 0.18, 1),
+		transform 0.28s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+html[data-theme-pack="bauhaus"] html.is-animating .transition-main {
+	opacity: 0;
+	transform: translateX(-2rem);
+}
+
+html[data-theme-pack="bauhaus"] html.is-animating.is-leaving .transition-leaving {
+	opacity: 0;
+	transform: translateX(2rem);
+}
+
+/* ── 8. 移动端适配 ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+	html[data-theme-pack="bauhaus"] .site-home .hero-title {
+		font-size: clamp(4.6rem, 20vw, 6.4rem);
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .hero-visual::before {
+		top: 14%;
+		left: 16%;
+		width: 68%;
+		height: 68%;
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .stage-avatar {
+		box-shadow: 6px 6px 0 var(--bh-shadow);
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .chip {
+		border-width: 1.5px;
+		box-shadow: 2px 2px 0 var(--bh-shadow);
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .chip-icon {
+		width: 30px;
+		height: 30px;
+		border: none;
+		background: transparent;
+		color: var(--accent);
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .contact-card {
+		box-shadow: 5px 5px 0 var(--bh-shadow);
+		padding: 2rem 1.5rem;
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .note-date {
+		box-shadow: 2px 2px 0 var(--bh-red);
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .travel-side {
+		border-top: 2px solid var(--bh-ink);
+		border-left: none;
+	}
+
+	html[data-theme-pack="bauhaus"] .site-home .travel-pin-dot {
+		width: 18px;
+		height: 18px;
+		box-shadow: 1px 1px 0 var(--bh-shadow);
+	}
+
+	html[data-theme-pack="bauhaus"] .work-media {
+		border-right: none;
+		border-bottom: 2px solid var(--bh-ink);
+	}
+
+	html[data-theme-pack="bauhaus"] .subpage-hero h1 {
+		font-size: clamp(2.1rem, 9vw, 2.8rem);
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-type {
+		left: 6%;
+		bottom: 10%;
+		font-size: clamp(2.5rem, 13vw, 4rem);
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-type-sub {
+		left: 6.4%;
+		bottom: 5.4%;
+		padding: 0.18rem 0.4rem;
+		border-top: none;
+		background: var(--bh-yellow);
+		color: #151515;
+		font-size: 0.5rem;
+		letter-spacing: 0.18em;
+		white-space: nowrap;
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-bar-b {
+		display: none;
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-rect-a {
+		top: 11%;
+		left: 5%;
+		width: 56px;
+		height: 80px;
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-rect-b {
+		left: 14%;
+		width: 34px;
+		height: 34px;
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-circle {
+		width: 34vmin;
+		height: 34vmin;
+		top: 8%;
+		right: 4%;
+	}
+
+	html[data-theme-pack="bauhaus"] .page-intro .bh-wedge {
+		width: 92%;
+		height: 70%;
+	}
+}
+
+/* ── 9. 跨页面细节补齐（企划徽章 / 音游控制台 / 隐藏页 / 404） ── */
+html[data-theme-pack="bauhaus"] .project-status {
+	padding: 0.24rem 0.55rem;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .project-status::before {
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+	animation: none;
+}
+
+html[data-theme-pack="bauhaus"] .project-status.is-active {
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .project-status.is-active::before {
+	background: var(--bh-red);
+	animation: none;
+}
+
+html[data-theme-pack="bauhaus"] .project-status.is-past {
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .project-status.is-past::before {
+	background: var(--bh-ink);
+}
+
+html.dark[data-theme-pack="bauhaus"] .project-status {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .project-role {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.05em;
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .project-role::before {
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .project-role.is-organizer {
+	border-color: var(--bh-ink);
+	background: var(--bh-blue);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .project-role.is-staff {
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .project-role.is-contributor {
+	border-color: var(--bh-ink);
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html.dark[data-theme-pack="bauhaus"] .project-role.is-organizer {
+	background: var(--bh-blue);
+	color: #fff8ea;
+}
+
+html.dark[data-theme-pack="bauhaus"] .project-role.is-staff {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html.dark[data-theme-pack="bauhaus"] .project-role.is-contributor {
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .project-link {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .project-link:hover {
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+/* 音游右侧控制台：方角、粗线、红色选中态 */
+html[data-theme-pack="bauhaus"] .beat-deck {
+	border-left: 2px solid var(--bh-ink);
+	background: var(--card-bg);
+}
+
+html[data-theme-pack="bauhaus"] .beat-deck-block + .beat-deck-block {
+	border-top: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-deck-title > span:first-child {
+	font-family: var(--font-display);
+	font-weight: 900;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .beat-mini {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .beat-mini:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .beat-song {
+	border: 2px dashed var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .beat-song:hover {
+	border-style: solid;
+	border-color: var(--bh-ink);
+	background: var(--bh-yellow);
+	color: #151515;
+	transform: translate(-1px, -1px);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-song:hover .beat-song-text strong,
+html[data-theme-pack="bauhaus"] .beat-song:hover .beat-song-text small {
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .beat-song.is-loaded {
+	border-style: solid;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .beat-song-icon {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .beat-difficulty {
+	gap: 0;
+	padding: 0;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper-deep);
+}
+
+html[data-theme-pack="bauhaus"] .beat-difficulty button {
+	border-right: 1px solid var(--bh-ink);
+	border-radius: 0;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .beat-difficulty button:last-child {
+	border-right: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-difficulty button:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .beat-difficulty button[aria-checked="true"] {
+	background: var(--bh-red);
+	color: #fff8ea;
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-chart-grid div {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .beat-chart-grid strong {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .beat-control-head label {
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .beat-control input[type="range"]::-webkit-slider-runnable-track {
+	height: 8px;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .beat-control input[type="range"]::-webkit-slider-thumb {
+	width: 14px;
+	height: 18px;
+	margin-top: -6px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-control input[type="range"]::-moz-range-track {
+	height: 8px;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .beat-control input[type="range"]::-moz-range-thumb {
+	width: 10px;
+	height: 14px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+}
+
+/* 隐藏页 swisrola：把可爱装饰换成构成主义海报 */
+html[data-theme-pack="bauhaus"] .sw-page :is(.cloud, .petal, .sun, .roll, .glow) {
+	display: none;
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .stage-avatar {
+	border: 3px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 8px 8px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .stage-avatar img {
+	border: none;
+	border-radius: 0;
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .chip {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .roll-badge {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .bar {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .motion {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .stats {
+	border-top: 3px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .sw-page .stats dt {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	color: var(--bh-red);
+}
+
+/* 404 */
+html[data-theme-pack="bauhaus"] .card-base .text-8xl {
+	color: var(--bh-red) !important;
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	opacity: 0.24 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme-pack="bauhaus"] .page-intro {
+		animation: none;
+	}
+
+	html.reveal-ready[data-theme-pack="bauhaus"] [data-reveal] {
+		opacity: 1;
+		transform: none;
+		clip-path: none;
+		transition: none;
+	}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   音游游玩区 · 包豪斯构成主义海报
+   米白纸面 + 墨黑粗线 + 红/黄/蓝三原色，零圆角、硬投影、网格；
+   叠层卡片同样是纸面 + 粗黑边 + 硬投影。
+   ══════════════════════════════════════════════════════════════════ */
+html[data-theme-pack="bauhaus"] .beat-stage {
+	--beat-bh-0: #d7261e;
+	--beat-bh-1: #1f4e9a;
+	--beat-bh-2: #f2b705;
+	--beat-bh-3: #151515;
+	border-top: 3px solid var(--bh-ink);
+	border-bottom: 3px solid var(--bh-ink);
+	background-color: var(--bh-paper);
+	background-image:
+		linear-gradient(rgba(21, 21, 21, 0.1) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(21, 21, 21, 0.1) 1px, transparent 1px);
+	background-size: 44px 44px;
+}
+
+html.dark[data-theme-pack="bauhaus"] .beat-stage {
+	--beat-bh-0: #f04a3e;
+	--beat-bh-1: #5c8ee0;
+	--beat-bh-2: #f5c518;
+	--beat-bh-3: #f2e9d8;
+	background-image:
+		linear-gradient(rgba(242, 233, 216, 0.09) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(242, 233, 216, 0.09) 1px, transparent 1px);
+}
+
+html[data-theme-pack="bauhaus"] .beat-stage::before {
+	background-image:
+		linear-gradient(
+			114deg,
+			transparent 0 64%,
+			var(--bh-red) 64% 73%,
+			transparent 73% 100%
+		),
+		radial-gradient(
+			circle at 8% 88%,
+			var(--bh-yellow) 0 74px,
+			transparent 75px
+		);
+	background-size:
+		100% 100%,
+		100% 100%;
+	mask-image: none;
+	opacity: 1;
+}
+
+html[data-theme-pack="bauhaus"] .beat-stage::after {
+	background: linear-gradient(
+		180deg,
+		rgba(21, 21, 21, 0.05),
+		transparent 14%,
+		transparent 84%,
+		rgba(21, 21, 21, 0.1)
+	);
+}
+
+html.dark[data-theme-pack="bauhaus"] .beat-stage::after {
+	background: linear-gradient(
+		180deg,
+		rgba(0, 0, 0, 0.25),
+		transparent 14%,
+		transparent 84%,
+		rgba(0, 0, 0, 0.35)
+	);
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lanes {
+	opacity: 0.88;
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane {
+	--lane-color: var(--beat-bh-0);
+	--lane-deep: color-mix(in oklab, var(--beat-bh-0) 74%, #151515);
+	border-left: 1.5px solid color-mix(in oklab, var(--bh-ink) 42%, transparent);
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane:last-child {
+	border-right: 1.5px solid color-mix(in oklab, var(--bh-ink) 42%, transparent);
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane:nth-child(2) {
+	--lane-color: var(--beat-bh-1);
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane:nth-child(3) {
+	--lane-color: var(--beat-bh-2);
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane:nth-child(4) {
+	--lane-color: var(--beat-bh-3);
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane i {
+	height: 16px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--lane-color);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	filter: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-hud {
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-score strong {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	font-size: 1.65rem;
+	letter-spacing: 0.06em;
+	color: var(--bh-ink);
+	text-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] :is(.beat-score span, .beat-accuracy span, .beat-combo span) {
+	color: color-mix(in oklab, var(--bh-ink) 68%, transparent);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+	letter-spacing: 0.16em;
+}
+
+html[data-theme-pack="bauhaus"] .beat-accuracy strong {
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .beat-progress {
+	height: 8px;
+	margin-top: 0.5rem;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+}
+
+html[data-theme-pack="bauhaus"] .beat-progress span {
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-pause-btn {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-pause-btn:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+	transform: translate(-1px, -1px);
+}
+
+html[data-theme-pack="bauhaus"] .beat-combo strong {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	font-size: clamp(2.6rem, 4.8vw, 3.6rem);
+	color: var(--bh-ink);
+	text-shadow: 4px 4px 0
+		color-mix(in oklab, var(--bh-red) 70%, transparent);
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement strong {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-size: 1.45rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	text-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement small {
+	color: color-mix(in oklab, var(--bh-ink) 68%, transparent);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 600;
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement[data-kind="critical"] strong {
+	color: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement[data-kind="perfect"] strong {
+	color: var(--bh-blue);
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement[data-kind="great"] strong {
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement[data-kind="good"] strong {
+	color: #9a7400;
+}
+
+html[data-theme-pack="bauhaus"] .beat-judgement[data-kind="miss"] strong,
+html[data-theme-pack="bauhaus"] .beat-judgement[data-kind="break"] strong {
+	color: color-mix(in oklab, var(--bh-muted) 88%, var(--bh-ink));
+}
+
+html.dark[data-theme-pack="bauhaus"] .beat-judgement[data-kind="good"] strong {
+	color: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-countdown {
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	color: var(--bh-ink);
+	text-shadow: 5px 5px 0
+		color-mix(in oklab, var(--bh-red) 82%, transparent);
+}
+
+html[data-theme-pack="bauhaus"] .beat-countdown[data-go="true"] {
+	color: var(--bh-red);
+	letter-spacing: 0.08em;
+	text-shadow: 4px 4px 0 var(--bh-ink);
+}
+
+/* Bauhaus 叠加层：纸面卡片与构成主义按钮 */
+html[data-theme-pack="bauhaus"] .beat-overlay {
+	background:
+		radial-gradient(
+			70% 60% at 50% 38%,
+			rgba(242, 183, 5, 0.2),
+			transparent 70%
+		),
+		rgba(21, 21, 21, 0.22);
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+}
+
+html.dark[data-theme-pack="bauhaus"] .beat-overlay {
+	background:
+		radial-gradient(
+			70% 60% at 50% 38%,
+			rgba(245, 197, 24, 0.12),
+			transparent 70%
+		),
+		rgba(0, 0, 0, 0.58);
+}
+
+html[data-theme-pack="bauhaus"] .beat-overlay--idle {
+	background: linear-gradient(
+		180deg,
+		rgba(242, 233, 216, 0.12),
+		rgba(242, 233, 216, 0.32)
+	);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+html.dark[data-theme-pack="bauhaus"] .beat-overlay--idle {
+	background: linear-gradient(
+		180deg,
+		rgba(20, 20, 20, 0.16),
+		rgba(20, 20, 20, 0.48)
+	);
+}
+
+html[data-theme-pack="bauhaus"] :is(.beat-drop-view, .beat-ready-view, .beat-analyzing-card, .beat-pause-card, .beat-result-card) {
+	border: 3px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	box-shadow: 8px 8px 0 var(--bh-shadow);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-stage.is-dragging .beat-drop-view,
+html[data-theme-pack="bauhaus"] .beat-stage.is-dragging .beat-ready-view {
+	border-color: var(--bh-red);
+	box-shadow: 8px 8px 0 var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] :is(.beat-drop-view h2, .beat-ready-view h2, .beat-analyzing-card h2, .beat-pause-card h2, .beat-result-card h2) {
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	letter-spacing: 0.01em;
+}
+
+html[data-theme-pack="bauhaus"] :is(.beat-drop-view p, .beat-pause-card p, .beat-result-head p) {
+	color: var(--bh-muted);
+}
+
+html[data-theme-pack="bauhaus"] .beat-drop-view small {
+	color: color-mix(in oklab, var(--bh-muted) 88%, transparent);
+}
+
+html[data-theme-pack="bauhaus"] :is(.beat-drop-icon, .beat-ready-icon) {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-badge {
+	padding: 0.22rem 0.6rem;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.16em;
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-badge i {
+	border-radius: 0;
+	background: #151515;
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-song {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-song strong {
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-song span {
+	color: var(--bh-muted);
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-stats div {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-stats strong {
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-stats span {
+	color: var(--bh-muted);
+	font-weight: 600;
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-hint {
+	color: var(--bh-muted);
+}
+
+html[data-theme-pack="bauhaus"] .beat-ready-hint span {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper);
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	box-shadow: 2px 2px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-overlay .beat-secondary {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-card);
+	color: var(--bh-ink);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	box-shadow: 3px 3px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-overlay .beat-secondary:hover {
+	background: var(--bh-yellow);
+	color: #151515;
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-overlay .beat-ghost {
+	border-radius: 0;
+	color: var(--bh-muted);
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .beat-overlay .beat-ghost:hover {
+	background: var(--bh-paper);
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-stage .beat-overlay-eyebrow {
+	display: inline-block;
+	padding: 0.18rem 0.5rem;
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+	letter-spacing: 0.16em;
+}
+
+html[data-theme-pack="bauhaus"] .beat-equalizer i {
+	width: 0.42rem;
+	border-radius: 0;
+	background: var(--bh-red);
+	box-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-equalizer i:nth-child(2),
+html[data-theme-pack="bauhaus"] .beat-equalizer i:nth-child(5) {
+	background: var(--bh-yellow);
+}
+
+html[data-theme-pack="bauhaus"] .beat-equalizer i:nth-child(3) {
+	background: var(--bh-blue);
+}
+
+html[data-theme-pack="bauhaus"] .beat-analyzing-bar {
+	height: 8px;
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .beat-analyzing-bar span {
+	border-radius: 0;
+	background: var(--bh-red);
+}
+
+html[data-theme-pack="bauhaus"] .beat-analyzing-pct {
+	color: var(--bh-ink);
+	font-weight: 700;
+}
+
+html[data-theme-pack="bauhaus"] .beat-analyzing-card small {
+	color: var(--bh-muted);
+}
+
+html[data-theme-pack="bauhaus"] .beat-result-score {
+	border-bottom: 2px solid var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-result-score strong {
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .beat-result-score span {
+	color: var(--bh-red);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+}
+
+html[data-theme-pack="bauhaus"] .beat-result-grid div {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .beat-result-grid span {
+	color: var(--bh-muted);
+	font-weight: 600;
+}
+
+html[data-theme-pack="bauhaus"] .beat-result-grid strong {
+	color: var(--bh-ink);
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank {
+	border: 3px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-red);
+	color: #fff8ea;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+	transform: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank strong {
+	color: inherit;
+	font-family: "Aigo Barlow Condensed", var(--font-display);
+	font-weight: 900;
+	text-shadow: none;
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank[data-rank="S"] {
+	background: var(--bh-yellow);
+	color: #151515;
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank[data-rank="A"] {
+	background: var(--bh-blue);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank[data-rank="B"] {
+	background: var(--bh-red);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank[data-rank="C"] {
+	background: var(--bh-card);
+	color: var(--bh-ink);
+}
+
+html[data-theme-pack="bauhaus"] .beat-rank[data-rank="D"] {
+	background: var(--bh-ink);
+	color: var(--bh-paper);
+}
+
+html[data-theme-pack="bauhaus"] .beat-sync-tip {
+	border: 1.5px dashed var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-paper);
+	color: var(--bh-muted);
+}
+
+html[data-theme-pack="bauhaus"] .beat-sync-tip button {
+	border: 1.5px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	font-family: "Aigo Jost", var(--font-sans);
+	font-weight: 800;
+}
+
+html[data-theme-pack="bauhaus"] .beat-sync-tip button:hover {
+	background: var(--bh-red);
+	color: #fff8ea;
+}
+
+html[data-theme-pack="bauhaus"] .beat-toast {
+	border: 2px solid var(--bh-ink);
+	border-radius: 0;
+	background: var(--bh-yellow);
+	color: #151515;
+	box-shadow: 4px 4px 0 var(--bh-shadow);
+	font-weight: 700;
+}
+
+@keyframes beat-idle-fall-bh {
+	0% {
+		top: -8%;
+		opacity: 0;
+	}
+	7% {
+		opacity: 0.96;
+	}
+	74% {
+		opacity: 0.88;
+	}
+	100% {
+		top: 82%;
+		opacity: 0;
+	}
+}
+
+html[data-theme-pack="bauhaus"] .beat-idle-lane i {
+	animation-name: beat-idle-fall-bh;
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>架狙挑战 · 反应力小游戏集</title>
+		<meta
+			name="description"
+			content="八个原创架点，十轮随机对决。辨别跳探、干拉、蹲拉和转身跳，测试你的反应和架枪精度。"
+		/>
+		<meta name="theme-color" content="#0b0e18" />
+		<script src="../theme.js"></script>
+		<link rel="stylesheet" href="./style.css" />
+		<link rel="stylesheet" href="../themes.css" />
+	</head>
+	<body class="games-standalone">
+		<div class="app setup" id="app">
+			<header class="bar">
+				<div class="bar-title">
+					<a class="bar-back" href="/games/" title="返回反应力小游戏集" aria-label="返回反应力小游戏集">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M15 5l-7 7 7 7" />
+						</svg>
+					</a>
+					<span class="bar-mark" aria-hidden="true"></span>
+					<div class="bar-text">
+						<strong>架狙挑战</strong>
+						<small>AIGO ARCADE　/　01</small>
+					</div>
+				</div>
+				<div class="bar-actions">
+					<button id="btnExit" type="button" hidden>结束练习</button>
+					<button id="btnSound" class="icon-btn" type="button" aria-pressed="true" title="音效开关">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 9v6h4l5 4V5L8 9H4z" />
+							<path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+							<path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+						</svg>
+					</button>
+					<button id="btnFull" class="icon-btn" type="button" title="全屏">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+							<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+						</svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="stage-wrap">
+				<section class="intro" id="startOverlay">
+					<div class="panel-eyebrow">PRECISION　/　01</div>
+					<h1>架狙挑战</h1>
+					<p class="desc">架住门缝或通道口，分清跳探和真过点。</p>
+					<div class="field">
+						<div class="pack" id="packGroup" role="group" aria-label="场景组">
+							<button type="button" data-pack="0" aria-pressed="true">沙城远点</button>
+							<button type="button" data-pack="1" aria-pressed="false">其他点位</button>
+						</div>
+						<div class="field-label">训练点位 <span id="selectedMap">随机轮换</span></div>
+						<div class="maps" id="mapGroup" role="group" aria-label="训练点位">
+							<button type="button" data-map="-1" aria-pressed="true">
+								<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M2 6h4c5 0 7 12 12 12h4m-4-4 4 4-4 4M2 18h4q2 0 4-3m4-6q2-3 4-3h4m-4-4 4 4-4 4"/>
+								</svg>随机
+							</button>
+						</div>
+					</div>
+					<div class="field">
+						<div class="field-label">速度上限 <span>本局固定</span></div>
+						<div id="diffGroup" class="segmented" role="group" aria-label="速度上限">
+							<button type="button" data-speed="4.4" aria-pressed="false">热身 <span>4.4 m/s</span></button>
+							<button type="button" data-speed="5.8" aria-pressed="true">标准 <span>5.8 m/s</span></button>
+							<button type="button" data-speed="6.6" aria-pressed="false">极速 <span>6.6 m/s</span></button>
+						</div>
+					</div>
+					<p class="rules">过点前后 <b>±200 ms</b> 内，准星压住身体才算命中。远点容错更小。目标真正出掩体时开始计时，空枪和迟枪也计入平均反应。</p>
+					<button class="btn btn-primary" id="btnStart" type="button" disabled>载入架点…</button>
+					<p class="panel-foot" id="bestLine">个人最佳：—</p>
+				</section>
+				<div class="stage" id="stage">
+					<div class="view" id="view">
+						<canvas id="scene"></canvas>
+						<div class="scope">
+							<div class="scope-ring"></div>
+							<div class="reticle" aria-hidden="true"></div>
+						</div>
+					</div>
+
+					<div class="hud">
+						<div class="hud-tl">
+							<div class="hud-line"><span class="hud-k">ROUND</span><span id="hudRound">01 / 10</span></div>
+							<div class="hud-scene" id="hudScene">—</div>
+						</div>
+						<div class="hud-tr"><span class="hud-k">HIT</span><span id="hudHit">0</span></div>
+						<div class="hud-bl"><span class="hud-k">AVG</span><span id="hudAvg">—</span></div>
+						<div class="hud-br" id="hudPips"></div>
+					</div>
+
+					<div class="result" id="result" role="status" data-tone="idle">
+						<div class="result-main"><span id="resultValue"></span><span class="result-unit" id="resultUnit"></span></div>
+						<div class="result-sub" id="resultSub"></div>
+						<div class="window-bar" id="windowBar" hidden>
+							<span class="window-mark" id="windowMark" aria-hidden="true"></span>
+						</div>
+					</div>
+					<div class="overlay" id="endOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">SESSION REPORT</div>
+							<div class="grade-row">
+								<div class="grade" id="gradeRank">B</div>
+								<div class="grade-meta">
+									<strong id="gradeLabel">老练枪手</strong>
+									<small id="gradeDesc">稳定，但还能再快一点</small>
+								</div>
+							</div>
+							<div class="stat-grid">
+								<div class="stat"><span>平均反应</span><b id="statAvg">—</b></div>
+								<div class="stat"><span>最快反应</span><b id="statBest">—</b></div>
+								<div class="stat"><span>命中率</span><b id="statAcc">—</b></div>
+								<div class="stat"><span>计时枪数</span><b id="statShots">—</b></div>
+							</div>
+							<div class="round-strip" id="roundStrip"></div>
+							<div class="panel-actions">
+								<button class="btn btn-primary" id="btnAgain" type="button">再来一局</button>
+								<button class="btn btn-ghost" id="btnCopy" type="button">复制成绩</button>
+							</div>
+							<button class="return" id="btnSetup" type="button">更换点位与速度</button>
+							<p class="panel-foot" id="endFoot"></p>
+						</div>
+					</div>
+				</div>
+			</main>
+
+			<p class="tips">
+				左键 / 空格 / 轻触开火　·　10 轮　·　<b>绿条</b> 可命中，白线为开火时刻
+			</p>
+		</div>
+
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+		<script src="./drill.js" defer></script>
+		<script src="./game.js" defer></script>
+	</body>
+</html>

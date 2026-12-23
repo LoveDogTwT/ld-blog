@@ -1,0 +1,29 @@
+/* 追踪跟枪：鼠标即准星，用系统十字，零延迟 */
+
+.stage {
+	cursor: crosshair;
+}
+
+.stage.is-over {
+	cursor: default;
+}
+
+.progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	height: 3px;
+	z-index: 4;
+	background: oklch(1 0 0 / 0.08);
+	pointer-events: none;
+}
+
+.progress i {
+	display: block;
+	height: 100%;
+	width: 0%;
+	background: linear-gradient(90deg, oklch(0.75 0.14 245), oklch(0.82 0.15 150));
+	box-shadow: 0 0 10px oklch(0.75 0.14 245 / 0.6);
+	transition: width 0.1s linear;
+}

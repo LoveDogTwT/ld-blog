@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>点靶 · 反应力小游戏集</title>
+		<meta
+			name="description"
+			content="点靶：目标在画面里随机位置闪现，看到就点。练的是从静止到甩枪那一下，6～30 个靶可选。"
+		/>
+		<meta name="theme-color" content="#0b0e18" />
+		<script src="../theme.js"></script>
+		<link rel="stylesheet" href="../common.css" />
+		<link rel="stylesheet" href="./style.css" />
+		<link rel="stylesheet" href="../themes.css" />
+	</head>
+	<body class="games-standalone">
+		<div class="app">
+			<header class="bar">
+				<div class="bar-title">
+					<a class="bar-back" href="/games/" title="返回反应力小游戏集" aria-label="返回反应力小游戏集">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M15 5l-7 7 7 7" />
+						</svg>
+					</a>
+					<span class="bar-mark" aria-hidden="true"></span>
+					<div class="bar-text">
+						<strong>点靶</strong>
+						<small>甩枪 · 看到就点</small>
+					</div>
+				</div>
+				<div class="bar-actions">
+					<button id="btnSound" class="icon-btn" type="button" aria-pressed="true" title="音效开关">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 9v6h4l5 4V5L8 9H4z" />
+							<path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+							<path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+						</svg>
+					</button>
+					<button id="btnFull" class="icon-btn" type="button" title="全屏">
+						<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+							<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+						</svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="stage-wrap">
+				<div class="stage" id="stage">
+					<canvas id="scene"></canvas>
+
+					<div class="hud">
+						<div class="hud-tl">
+							<span class="hud-k">TARGET</span>
+							<span class="hud-line"><span id="hudIndex">00 / 12</span></span>
+						</div>
+						<div class="hud-tr">
+							<span class="hud-k">LAST</span>
+							<span id="hudLast">—</span>
+						</div>
+						<div class="hud-bl">
+							<span class="hud-k">AVG</span>
+							<span id="hudAvg">—</span>
+						</div>
+						<div class="hud-br" id="hudPips"></div>
+					</div>
+
+					<div class="overlay is-open" id="startOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">AIGO ARCADE / 02</div>
+							<h1 class="panel-title">点靶</h1>
+							<p class="panel-desc">靶子随机位置闪现，看到就点。练的是从静止到甩枪那一下 —— 快，但别点到空气。</p>
+							<ul class="rule-list">
+								<li><b>靶子</b>一轮 6～30 个可选，位置随机，不会贴着你光标生成。</li>
+								<li><b>计时</b>从靶子真正显示到屏幕上算起，到你点中它的那一刻。</li>
+								<li><b>脱靶</b>点到空白处算脱靶，靶子不跑，但会拉低命中率。</li>
+								<li><b>超时</b>3 秒没打中，这个靶算漏。</li>
+							</ul>
+							<div class="field">
+								<span class="field-label">测试靶数<span id="totalNote">12 靶</span></span>
+								<div class="segmented is-5" id="totalGroup" role="group" aria-label="测试靶数">
+									<button type="button" data-total="6" aria-pressed="false">6<span>快速</span></button>
+									<button type="button" data-total="12" aria-pressed="true">12<span>标准</span></button>
+									<button type="button" data-total="18" aria-pressed="false">18<span>进阶</span></button>
+									<button type="button" data-total="24" aria-pressed="false">24<span>硬核</span></button>
+									<button type="button" data-total="30" aria-pressed="false">30<span>长测</span></button>
+								</div>
+							</div>
+							<div class="field">
+								<span class="field-label">靶子大小<span id="sizeNote">直径 9% 画面</span></span>
+								<div class="segmented" id="sizeGroup" role="group" aria-label="靶子大小">
+									<button type="button" data-size="0.12" aria-pressed="false">大靶<span>好点</span></button>
+									<button type="button" data-size="0.09" aria-pressed="true">中靶<span>标准</span></button>
+									<button type="button" data-size="0.065" aria-pressed="false">小靶<span>手要稳</span></button>
+								</div>
+							</div>
+							<button class="btn btn-primary" id="btnStart" type="button">开始挑战</button>
+							<p class="panel-foot" id="bestLine">个人最佳：—</p>
+						</div>
+					</div>
+
+					<div class="overlay" id="endOverlay">
+						<div class="panel">
+							<div class="panel-eyebrow">SESSION REPORT</div>
+							<div class="grade-row">
+								<div class="grade" id="gradeRank">B</div>
+								<div class="grade-meta">
+									<strong id="gradeLabel">老练枪手</strong>
+									<small id="gradeDesc">稳定，但还能再快一点</small>
+								</div>
+							</div>
+							<div class="stat-grid">
+								<div class="stat"><span>平均耗时</span><b id="statAvg">—</b></div>
+								<div class="stat"><span>最快一靶</span><b id="statBest">—</b></div>
+								<div class="stat"><span>命中</span><b id="statHits">—</b></div>
+								<div class="stat"><span>脱靶</span><b id="statMiss">—</b></div>
+							</div>
+							<div class="trial-strip" id="trialStrip"></div>
+							<div class="panel-actions">
+								<button class="btn btn-primary" id="btnAgain" type="button">再来一局</button>
+								<button class="btn btn-ghost" id="btnCopy" type="button">复制成绩</button>
+							</div>
+							<p class="panel-foot" id="endFoot"></p>
+							<button class="panel-link" id="btnSetup" type="button">调整靶数与靶子大小</button>
+						</div>
+					</div>
+				</div>
+			</main>
+
+			<p class="tips">鼠标点中靶子 · 点空算脱靶 · 触屏直接点 · 超时 <b>3s</b> 判漏</p>
+		</div>
+
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+		<script src="../timing.js"></script>
+		<script src="../sfx.js"></script>
+		<script src="./game.js" defer></script>
+	</body>
+</html>

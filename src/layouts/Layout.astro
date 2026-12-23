@@ -29,6 +29,9 @@ import "../styles/wallpaper-navbar-transparent.css";
 import "../styles/fancybox-custom.css";
 import "../styles/expressive-code.css";
 import "../styles/panel-animations.css";
+import "../styles/theme-packs.css";
+import "../styles/theme-kivotos.css";
+import "../styles/theme-bauhaus.css";
 
 // 导入新提取的 Head 组件
 import AnalyticsScripts from "./partials/AnalyticsScripts.astro";
@@ -153,6 +156,7 @@ const bannerOffset =
 <html
 	lang={siteLang}
 	class="bg-(--page-bg) text-[14px] md:text-[16px]"
+	data-theme-pack="default"
 	data-overlayscrollbars-initialize
 	data-waves-config-enabled={siteConfig.banner?.waves?.enable ? "true" : "false"}
 	data-banner-title-config-enabled={siteConfig.banner?.homeText?.enable ? "true" : "false"}
@@ -352,9 +356,13 @@ const bannerOffset =
 	import { setupReveal } from "../scripts/reveal";
 	import { setupRhythmGame } from "../scripts/rhythm-mount";
 	import { initSwupManager } from "../scripts/swup-manager";
+	import { setupThemePack } from "../scripts/theme-pack";
 
 	// 初始化 Swup 管理器
 	initSwupManager();
+
+	// 包装主题：同步根元素属性与切换转场
+	setupThemePack();
 
 	// 首页首次进入动画
 	setupPageIntro();

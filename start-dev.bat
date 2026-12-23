@@ -38,9 +38,25 @@ if not exist "node_modules" (
     )
 )
 
+set "BLOG_URL=http://localhost:3000/"
+
+rem 如果本机博客已经在运行，直接打开浏览器，避免 Astro 单实例检查报错
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -Uri '%BLOG_URL%' -TimeoutSec 2; if ($r.StatusCode -eq 200 -and $r.Content -match 'AIGO') { exit 0 } } catch {}; exit 1"
+if not errorlevel 1 (
+    echo 博客已经在本地运行，正在打开浏览器...
+    start "" "%BLOG_URL%"
+    ping -n 2 127.0.0.1 >nul
+    exit /b 0
+)
+
 echo.
 echo 正在启动服务器，浏览器会自动打开...
 echo 关闭此窗口或按 Ctrl+C 即可停止。
 echo.
-call pnpm dev --open
+rem --force：清掉可能残留的 Astro dev 实例/锁，避免“Another astro dev server is already running”
+call pnpm dev --force --open
+if errorlevel 1 (
+    echo.
+    echo [错误] 启动失败。如果仍提示 Astro dev 被占用，请先运行 pnpm exec astro dev stop 再重试。
+)
 pause

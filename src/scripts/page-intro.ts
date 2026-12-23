@@ -36,7 +36,10 @@ export function setupPageIntro(): void {
 	const cleanup = () => intro.remove();
 
 	intro.addEventListener("animationend", (event) => {
-		if (event.animationName === "intro-curtain-out") {
+		if (
+			event.target === intro &&
+			event.animationName.endsWith("curtain-out")
+		) {
 			cleanup();
 		}
 	});

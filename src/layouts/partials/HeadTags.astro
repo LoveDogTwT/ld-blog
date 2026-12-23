@@ -143,6 +143,18 @@ const favicons: Favicon[] =
 	const hue = themeColorFixed ? configHue : (localStorage.getItem("hue") || configHue);
 	document.documentElement.style.setProperty("--hue", hue);
 
+	// 包装主题（日系清新 / Kivotos 物语 / 现代主义包豪斯）在首帧前落到根元素
+	(function () {
+		let pack = "default";
+		try {
+			const stored = localStorage.getItem("themePack");
+			if (stored === "kivotos" || stored === "bauhaus") pack = stored;
+		} catch (e) {}
+		document.documentElement.setAttribute("data-theme-pack", pack);
+		document.documentElement.classList.toggle("theme-pack-kivotos", pack === "kivotos");
+		document.documentElement.classList.toggle("theme-pack-bauhaus", pack === "bauhaus");
+	})();
+
 	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
 	let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
 	offset = offset - (offset % 4);

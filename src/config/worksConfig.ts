@@ -54,6 +54,21 @@ export const works: WorkProject[] = [
 		status: "在线",
 		tags: ["4K", "自动谱面", "Web Audio"],
 	},
+	{
+		id: "reaction-arcade",
+		title: "反应力小游戏集",
+		subtitle: "AIGO ARCADE",
+		description:
+			"几个短平快的反应力小游戏。目前能玩的是「架狙挑战」：八个原创架点分组轮换，练习中门、A 门、B 通和 A 小等远点，分辨跳探、干拉和蹲拉，按距离与姿态判定命中，独立统计反应时间。点靶、追踪跟枪、声光反应筹备中。",
+		kind: "web",
+		url: "/games/",
+		cover: "/assets/projects/arcade.svg",
+		accent: "#6c8cff",
+		platform: "浏览器 · 鼠标 / 触屏",
+		version: "v0.1",
+		status: "在线",
+		tags: ["反应力", "FPS 架点", "小游戏"],
+	},
 ];
 
 export const webWorks = works.filter((work) => work.kind === "web");

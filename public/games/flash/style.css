@@ -1,0 +1,9 @@
+/* 声光反应：整个舞台就是那个灯，点哪都算 */
+
+.stage {
+	cursor: default;
+}
+
+.stage.is-live {
+	cursor: pointer;
+}
