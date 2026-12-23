@@ -237,11 +237,12 @@ const getActivePadding = (level: number): string => {
 
 <button
 	onclick={togglePanel}
-	aria-label="Table of Contents"
+	aria-label="目录"
 	id="mobile-toc-switch"
-	class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90 lg:hidden! theme-switch-btn"
+	class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90 lg:hidden! theme-switch-btn flex-col gap-0.5"
 >
-	<Icon icon="material-symbols:format-list-bulleted" class="text-[1.25rem]" />
+	<Icon icon="material-symbols:toc" class="text-[1.05rem]" />
+	<span class="text-[10px] leading-none opacity-60">目录</span>
 </button>
 
 <div

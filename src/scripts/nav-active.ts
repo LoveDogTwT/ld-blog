@@ -18,8 +18,11 @@ type NavWindow = Window & {
 const NAV_LINK_SELECTOR =
 	'#navbar-links-container a[href^="/"], #nav-menu-panel a[href^="/"]';
 
-// 文章详情页没有自己的导航项，归到「文章」下面
-const PATH_ALIAS: Record<string, string> = { "/posts": "/archive" };
+// 文章详情页没有自己的导航项，归到「文章」下面；音游属于「作品/项目」。
+const PATH_ALIAS: Record<string, string> = {
+	"/posts": "/archive",
+	"/rhythm": "/works",
+};
 
 let hookAttempts = 0;
 

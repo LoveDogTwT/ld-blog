@@ -48,6 +48,7 @@ pnpm check      # Astro 类型检查
 | `src/config/siteConfig.ts` | 站点标题、副标题、URL、语言、主题色、功能页开关 |
 | `src/config/homeLinksConfig.ts` | **首页**：首屏文案、关于我段落、各平台入口（名称/链接/图标/颜色） |
 | `src/config/projectsConfig.ts` | **首页企划板块**：同人企划条目（标题/简介/状态/标签/封面/链接） |
+| `src/config/worksConfig.ts` | **给木Time ! 页**：Online 在线项目与 Downloadable 本地项目 |
 | `src/config/travelConfig.ts` | **首页旅行地图**：地点列表、区域与经纬度 |
 | `src/pages/index.astro` | 首页官网式布局与样式 |
 | `src/config/profileConfig.ts` | 头像、昵称、简介、社交链接 |
@@ -96,6 +97,30 @@ pnpm check      # Astro 类型检查
 ```
 
 数组为空时，首页会自动显示「新的同人企划筹备中」的空态卡片。
+
+### 作品页
+
+`src/pages/works.astro` 是独立的「给木Time !」页，`src/config/worksConfig.ts` 中的 `works` 数组按 `kind` 自动分成 **Online** 和 **Downloadable** 两组：
+
+```ts
+{
+	title: "项目名称",
+	subtitle: "一句话副标题",
+	description: "这个项目是做什么的。",
+	kind: "web",                          // web = Online | local = Downloadable
+	url: "https://example.com",           // 在线地址，local 项目也用它放项目主页
+	downloadUrl: "https://example.com/dl", // 仅 local 项目需要，填了主按钮才显示「下载」
+	sourceUrl: "https://github.com/...",  // 可选，显示「源码」按钮
+	cover: "/assets/projects/example.webp", // 可留空，用 icon 占位
+	icon: "material-symbols:widgets",     // Iconify 图标名
+	accent: "#4f7cff",                    // 卡片强调色
+	platform: "Web",                      // 运行平台
+	status: "持续更新",
+	tags: ["Astro", "TypeScript"],
+}
+```
+
+`kind: "local"` 且没有 `downloadUrl` 时，主按钮会退回 `url` 并显示「查看」，适合只提供源码或说明页的项目。
 
 ### 旅行地图
 

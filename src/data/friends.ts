@@ -29,6 +29,14 @@ export const friendsData: FriendItem[] = [
 		siteurl: "https://blog.dreamnight.net.cn/",
 		tags: ["Blog"],
 	},
+	{
+		id: 2,
+		title: "游冒部",
+		imgurl: "/images/friends/youmaobu.webp",
+		desc: "我组织的同人社团 Bilibili 空间",
+		siteurl: "https://space.bilibili.com/3546860086102828",
+		tags: ["同人社团", "Bilibili"],
+	},
 ];
 
 // 获取所有友情链接数据

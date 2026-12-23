@@ -350,6 +350,7 @@ const bannerOffset =
 	import { setupCoffeeEasterEgg } from "../scripts/coffee-egg";
 	import { setupPageIntro } from "../scripts/page-intro";
 	import { setupReveal } from "../scripts/reveal";
+	import { setupRhythmGame } from "../scripts/rhythm-mount";
 	import { initSwupManager } from "../scripts/swup-manager";
 
 	// 初始化 Swup 管理器
@@ -366,6 +367,9 @@ const bannerOffset =
 
 	// 首页咖啡彩蛋
 	setupCoffeeEasterEgg();
+
+	// 4K 音游：仅在 /rhythm/ 页面动态加载本体
+	setupRhythmGame();
 </script>
 
 <!-- 基于 Mizuki 原有交互，为超过阈值的代码块自动启用折叠 -->

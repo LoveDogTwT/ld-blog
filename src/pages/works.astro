@@ -1,0 +1,751 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { Icon } from "astro-icon/components";
+
+import { localWorks, type WorkProject, webWorks } from "../config/worksConfig";
+
+const groups = [
+	{
+		id: "online",
+		title: "Online",
+		icon: "material-symbols:language",
+		accent: "#4f7cff",
+		items: webWorks,
+	},
+	{
+		id: "downloadable",
+		title: "Downloadable",
+		icon: "material-symbols:desktop-windows",
+		accent: "#2fb8a6",
+		items: localWorks,
+	},
+];
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+const primaryHref = (work: WorkProject) =>
+	work.downloadUrl ?? work.url ?? work.sourceUrl;
+
+const primaryLabel = (work: WorkProject) => {
+	if (work.kind === "web") {
+		return "打开";
+	}
+	return work.downloadUrl ? "下载" : "查看";
+};
+
+const primaryIcon = (work: WorkProject) =>
+	work.kind === "local" && work.downloadUrl
+		? "material-symbols:download"
+		: "material-symbols:arrow-outward-rounded";
+---
+
+<MainGridLayout
+	title="给木Time !"
+	description="给木Time !：爱狗的作品合集，Online 在线使用与 Downloadable 本地下载。"
+>
+	<div class="subpage-hero">
+		<h1>给木Time !</h1>
+	</div>
+
+	{
+		groups.map((group) => (
+			<section
+				class="work-group"
+				aria-labelledby={`${group.id}-heading`}
+				style={`--group-accent:${group.accent}`}
+			>
+				<div class="work-group-head" data-reveal>
+					<div class="work-group-title">
+						<span class="work-group-icon" aria-hidden="true">
+							<Icon name={group.icon} />
+						</span>
+						<h2 id={`${group.id}-heading`}>{group.title}</h2>
+					</div>
+					<span class="work-group-count">
+						{String(group.items.length).padStart(2, "0")}
+					</span>
+				</div>
+
+				{group.items.length > 0 ? (
+					<div class="work-list">
+						{group.items.map((work, index) => {
+							const href = primaryHref(work);
+							const external = href ? isExternal(href) : false;
+							const source = work.sourceUrl;
+							const sourceExternal = source
+								? isExternal(source)
+								: false;
+
+							return (
+								<article
+									class="work-card"
+									data-reveal
+									style={`--work-accent:${work.accent ?? "var(--primary)"};--reveal-delay:${index * 70}ms`}
+								>
+									<div class="work-media">
+										<span
+											class="work-window"
+											aria-hidden="true"
+										>
+											<span class="work-window-bar">
+												<span class="is-pink" />
+												<span class="is-butter" />
+												<span class="is-mint" />
+											</span>
+											<span class="work-window-body">
+												{work.cover ? (
+													<img
+														src={work.cover}
+														alt=""
+														loading="lazy"
+														decoding="async"
+														class={
+															work.coverFit ===
+															"contain"
+																? "is-contain"
+																: undefined
+														}
+													/>
+												) : (
+													<Icon
+														name={
+															work.icon ??
+															"material-symbols:widgets"
+														}
+													/>
+												)}
+											</span>
+										</span>
+										<span class="work-badge">
+											{work.kind === "web"
+												? "ONLINE"
+												: "LOCAL"}
+										</span>
+									</div>
+
+									<div class="work-body">
+										<div class="work-heading">
+											<h3>
+												{href ? (
+													<a
+														href={href}
+														target={
+															external
+																? "_blank"
+																: undefined
+														}
+														rel={
+															external
+																? "noopener noreferrer"
+																: undefined
+														}
+													>
+														{work.title}
+													</a>
+												) : (
+													work.title
+												)}
+											</h3>
+											{(work.version || work.status) && (
+												<span class="work-heading-meta">
+													{work.version && (
+														<span class="work-version">
+															{work.version}
+														</span>
+													)}
+													{work.status && (
+														<span class="work-status">
+															{work.status}
+														</span>
+													)}
+												</span>
+											)}
+										</div>
+
+										{work.subtitle && (
+											<p class="work-subtitle">
+												{work.subtitle}
+											</p>
+										)}
+
+										<p class="work-desc">
+											{work.description}
+										</p>
+
+										{work.tags && work.tags.length > 0 && (
+											<div class="work-tags">
+												{work.tags.map((tag) => (
+													<span>{tag}</span>
+												))}
+											</div>
+										)}
+
+										<div class="work-foot">
+											{work.platform && (
+												<span class="work-platform">
+													<Icon name="material-symbols:devices" />
+													{work.platform}
+												</span>
+											)}
+
+											<div class="work-actions">
+												{href && (
+													<a
+														class="work-btn is-primary"
+														href={href}
+														target={
+															external
+																? "_blank"
+																: undefined
+														}
+														rel={
+															external
+																? "noopener noreferrer"
+																: undefined
+														}
+													>
+														{primaryLabel(work)}
+														<Icon
+															name={primaryIcon(
+																work,
+															)}
+														/>
+													</a>
+												)}
+
+												{source &&
+													source !== href && (
+														<a
+															class="work-btn"
+															href={source}
+															target={
+																sourceExternal
+																	? "_blank"
+																	: undefined
+															}
+															rel={
+																sourceExternal
+																	? "noopener noreferrer"
+																	: undefined
+															}
+														>
+															源码
+															<Icon name="material-symbols:code" />
+														</a>
+													)}
+											</div>
+										</div>
+									</div>
+								</article>
+							);
+						})}
+					</div>
+				) : (
+					<p class="work-empty">
+						作品整理中，之后再来看看。
+					</p>
+				)}
+			</section>
+		))
+	}
+</MainGridLayout>
+
+<style>
+	.work-group + .work-group {
+		margin-top: 3rem;
+	}
+
+	.work-group-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.1rem;
+		padding-bottom: 0.8rem;
+		border-bottom: 1px dashed var(--line-divider);
+	}
+
+	.work-group-title {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+	}
+
+	.work-group-icon {
+		display: grid;
+		place-items: center;
+		width: 2.35rem;
+		height: 2.35rem;
+		border: 1px solid
+			color-mix(in oklab, var(--group-accent) 20%, transparent);
+		border-radius: 0.85rem;
+		background: color-mix(
+			in oklab,
+			var(--group-accent) 11%,
+			var(--card-bg)
+		);
+		color: color-mix(in oklab, var(--group-accent) 76%, var(--deep-text));
+		font-size: 1.15rem;
+	}
+
+	.work-group-head h2 {
+		margin: 0;
+		color: var(--deep-text);
+		font-family: var(--font-display, sans-serif);
+		font-size: 1.55rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+	}
+
+	.work-group-count {
+		color: var(--muted, var(--content-meta));
+		font-size: 0.68rem;
+		letter-spacing: 0.14em;
+	}
+
+	.work-list {
+		display: grid;
+		gap: 1.1rem;
+	}
+
+	.work-card {
+		display: grid;
+		grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
+		overflow: hidden;
+		border: 1px solid var(--line-divider);
+		border-radius: var(--r-lg, 1.5rem);
+		background: var(--card-bg);
+		box-shadow: var(--shadow-soft);
+		transition:
+			transform 0.3s var(--ease-spring, ease),
+			box-shadow 0.3s var(--ease-soft, ease),
+			border-color 0.3s var(--ease-soft, ease);
+	}
+
+	.work-card:hover {
+		transform: translateY(-4px);
+		border-color: color-mix(
+			in oklab,
+			var(--work-accent) 30%,
+			var(--line-divider)
+		);
+		box-shadow: var(--shadow-lift);
+	}
+
+	.work-media {
+		position: relative;
+		z-index: 0;
+		display: grid;
+		place-items: center;
+		min-height: 250px;
+		padding: 1.4rem;
+		overflow: hidden;
+		border-right: 1px solid var(--line-divider);
+		background:
+			radial-gradient(
+				120% 90% at 15% 0%,
+				color-mix(in oklab, var(--work-accent) 24%, transparent),
+				transparent 60%
+			),
+			linear-gradient(
+				155deg,
+				color-mix(in oklab, var(--work-accent) 9%, var(--card-bg)),
+				var(--card-bg) 70%
+			);
+		isolation: isolate;
+	}
+
+	.work-media::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background-image: radial-gradient(
+			color-mix(in oklab, var(--work-accent) 32%, transparent) 1px,
+			transparent 1px
+		);
+		background-size: 16px 16px;
+		opacity: 0.45;
+		mask-image: linear-gradient(180deg, #000 0%, transparent 82%);
+	}
+
+	.work-media::after {
+		content: "";
+		position: absolute;
+		right: -15%;
+		bottom: -22%;
+		z-index: -1;
+		width: 62%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: color-mix(in oklab, var(--work-accent) 18%, transparent);
+		filter: blur(42px);
+	}
+
+	.work-window {
+		display: block;
+		overflow: hidden;
+		width: min(100%, 300px);
+		border: 1px solid
+			color-mix(in oklab, var(--work-accent) 18%, var(--line-divider));
+		border-radius: 0.95rem;
+		background: color-mix(
+			in oklab,
+			var(--card-bg) 94%,
+			var(--work-accent) 6%
+		);
+		box-shadow: 0 22px 38px -26px
+			color-mix(in oklab, var(--work-accent) 55%, transparent);
+		transform: rotate(-1.2deg);
+		transition: transform 0.4s var(--ease-spring, ease);
+	}
+
+	.work-card:hover .work-window {
+		transform: translateY(-3px) rotate(0deg);
+	}
+
+	.work-window-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.28rem;
+		height: 1.65rem;
+		padding: 0 0.65rem;
+		border-bottom: 1px solid
+			color-mix(
+				in oklab,
+				var(--work-accent) 10%,
+				var(--line-divider)
+			);
+		background: color-mix(
+			in oklab,
+			var(--work-accent) 6%,
+			var(--card-bg)
+		);
+	}
+
+	.work-window-bar span {
+		width: 0.42rem;
+		height: 0.42rem;
+		border-radius: 50%;
+	}
+
+	.work-window-bar .is-pink {
+		background: var(--candy-pink, #ff9ec4);
+	}
+
+	.work-window-bar .is-butter {
+		background: var(--candy-butter, #ffd166);
+	}
+
+	.work-window-bar .is-mint {
+		background: var(--candy-mint, #8fe3c6);
+	}
+
+	.work-window-body {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 10;
+		padding: 1rem;
+		background:
+			radial-gradient(
+				90% 80% at 50% 0%,
+				color-mix(in oklab, var(--work-accent) 7%, transparent),
+				transparent 70%
+			),
+			var(--card-bg);
+		color: color-mix(in oklab, var(--work-accent) 82%, var(--deep-text));
+		font-size: 2.9rem;
+	}
+
+	.work-window-body img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.work-window-body img.is-contain {
+		width: auto;
+		height: auto;
+		max-width: 82%;
+		max-height: 64%;
+		object-fit: contain;
+		filter: drop-shadow(
+			0 8px 14px color-mix(in oklab, var(--work-accent) 24%, transparent)
+		);
+	}
+
+	.work-badge {
+		position: absolute;
+		top: 0.85rem;
+		left: 0.85rem;
+		padding: 0.24rem 0.62rem;
+		border: 1px solid
+			color-mix(in oklab, var(--work-accent) 22%, transparent);
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--card-bg) 82%, transparent);
+		color: color-mix(in oklab, var(--work-accent) 78%, var(--deep-text));
+		font-size: 0.58rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+	}
+
+	.work-body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		min-width: 0;
+		padding: 1.35rem 1.5rem 1.4rem;
+	}
+
+	.work-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.7rem;
+	}
+
+	.work-heading-meta {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.work-status {
+		padding: 0.2rem 0.55rem;
+		border-radius: 999px;
+		background: color-mix(
+			in oklab,
+			var(--work-accent) 8%,
+			var(--card-bg)
+		);
+		color: color-mix(in oklab, var(--work-accent) 62%, var(--content-meta));
+		font-size: 0.62rem;
+		line-height: 1.3;
+		white-space: nowrap;
+	}
+
+	.work-heading h3 {
+		margin: 0;
+		color: var(--deep-text);
+		font-family: var(--font-display, sans-serif);
+		font-size: 1.45rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		line-height: 1.2;
+	}
+
+	.work-heading h3 a {
+		color: inherit;
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.work-heading h3 a:hover {
+		color: color-mix(in oklab, var(--work-accent) 76%, var(--deep-text));
+	}
+
+	.work-version {
+		flex: none;
+		color: var(--content-meta);
+		font-size: 0.64rem;
+		letter-spacing: 0.08em;
+	}
+
+	.work-subtitle {
+		margin: -0.15rem 0 0;
+		color: color-mix(in oklab, var(--work-accent) 52%, var(--content-meta));
+		font-size: 0.74rem;
+		letter-spacing: 0.04em;
+	}
+
+	.work-desc {
+		margin: 0.2rem 0 0;
+		color: var(--content-meta);
+		font-size: 0.84rem;
+		line-height: 1.72;
+	}
+
+	.work-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.35rem;
+	}
+
+	.work-tags span {
+		padding: 0.18rem 0.55rem;
+		border-radius: 999px;
+		background: color-mix(
+			in oklab,
+			var(--work-accent) 7%,
+			var(--card-bg)
+		);
+		color: color-mix(in oklab, var(--work-accent) 58%, var(--content-meta));
+		font-size: 0.62rem;
+	}
+
+	.work-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.8rem;
+		margin-top: auto;
+		padding-top: 0.9rem;
+	}
+
+	.work-platform {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.32rem;
+		color: var(--content-meta);
+		font-size: 0.66rem;
+	}
+
+	.work-platform :global(svg) {
+		font-size: 0.9rem;
+	}
+
+	.work-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.work-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		padding: 0.42rem 0.8rem;
+		border: 1px solid
+			color-mix(in oklab, var(--work-accent) 18%, var(--line-divider));
+		border-radius: 999px;
+		background: transparent;
+		color: color-mix(in oklab, var(--work-accent) 64%, var(--content-meta));
+		font-size: 0.68rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			transform 0.2s var(--ease-spring, ease),
+			background 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.work-btn:hover {
+		transform: translateY(-1px);
+		border-color: color-mix(
+			in oklab,
+			var(--work-accent) 38%,
+			var(--line-divider)
+		);
+		background: color-mix(
+			in oklab,
+			var(--work-accent) 7%,
+			var(--card-bg)
+		);
+	}
+
+	.work-btn.is-primary {
+		border-color: transparent;
+		background: color-mix(in oklab, var(--work-accent) 88%, #0b1c3a);
+		color: #ffffff;
+		box-shadow: 0 10px 20px -14px
+			color-mix(in oklab, var(--work-accent) 70%, transparent);
+	}
+
+	.work-btn.is-primary:hover {
+		background: color-mix(in oklab, var(--work-accent) 94%, #0b1c3a);
+	}
+
+	.work-btn :global(svg) {
+		font-size: 0.85rem;
+	}
+
+	.work-empty {
+		margin: 0;
+		padding: 2rem 1.4rem;
+		border: 1px dashed var(--line-divider);
+		border-radius: var(--r-lg, 1.5rem);
+		color: var(--content-meta);
+		font-size: 0.8rem;
+		text-align: center;
+	}
+
+	/* --deep-text 只有浅色值，深色模式下标题需要单独提亮 */
+	:global(:root.dark) .subpage-hero h1,
+	:global(:root.dark) .work-group-head h2,
+	:global(:root.dark) .work-heading h3 {
+		color: rgb(255 255 255 / 0.92);
+	}
+
+	:global(:root.dark) .work-heading h3 a:hover {
+		color: color-mix(in oklab, var(--work-accent) 62%, white);
+	}
+
+	:global(:root.dark) .work-group-icon {
+		color: color-mix(in oklab, var(--work-accent) 72%, white);
+	}
+
+	@media (max-width: 900px) {
+		.work-card {
+			grid-template-columns: 1fr;
+		}
+
+		.work-media {
+			min-height: 210px;
+			border-right: none;
+			border-bottom: 1px solid var(--line-divider);
+		}
+
+		.work-window {
+			width: min(100%, 320px);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.work-group + .work-group {
+			margin-top: 2.4rem;
+		}
+
+		.work-group-head h2 {
+			font-size: 1.3rem;
+		}
+
+		.work-media {
+			min-height: 180px;
+			padding: 1.1rem;
+		}
+
+		.work-window {
+			width: min(100%, 250px);
+		}
+
+		.work-window-body {
+			font-size: 2.2rem;
+		}
+
+		.work-body {
+			padding: 1.1rem 1.15rem 1.2rem;
+		}
+
+		.work-heading h3 {
+			font-size: 1.25rem;
+		}
+
+		.work-foot {
+			align-items: flex-start;
+		}
+
+		.work-actions {
+			width: 100%;
+		}
+
+		.work-btn {
+			justify-content: center;
+			flex: 1;
+		}
+	}
+</style>
